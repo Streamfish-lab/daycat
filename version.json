@@ -1,10 +1,10 @@
 {
-  "version": "2.0.55",
-  "code": 170,
+  "version": "2.0.57",
+  "code": 172,
   "url": "https://gh-proxy.com/https://github.com/Streamfish-lab/daycat/releases/latest/download/Schedule.apk",
   "mirrors": [
     "https://github.com/Streamfish-lab/daycat/releases/latest/download/Schedule.apk",
     "https://ghproxy.net/https://github.com/Streamfish-lab/daycat/releases/latest/download/Schedule.apk"
   ],
-  "notes": "· 修：同一条提醒偶尔会弹两条通知。原因是每条提醒在系统里登记了两个备份闹钟，第二个被系统延迟时躲过了去重，现在改成按「提醒 + 计划时刻」去重，延迟多久都只响一次\n· 修：删掉任务后，备份闹钟现在也会一起取消，不会再多响一声\n· 网页版版本号同步"
+  "notes": "· 课表：切周改成横向平移——每周是一张纸，横向排成一条轨道，滑过去能看到上一周的右半和下一周的左半\n· 课表：节次列补上下课时间，表头补日期，跟教务系统对得上\n· 课表：右上角加「本周」，翻到别的周点一下就能回来\n· 课表：不再显示截止提醒条，看图就纯粹看图\n· 课表和任务列表也能左右滑动切日期／切周了\n· 课表模式下顶部标题跟着周次走，不再出现「滑到明天、课表却是本周」\n· 常见疑问新增「能按周看整个学期的课表吗」（中英都有）"
 }

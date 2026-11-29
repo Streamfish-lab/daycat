@@ -1641,6 +1641,54 @@ body.kb .fmtpop{bottom:calc(var(--kb,0px) + 60px)}
 /* ---- timeline ---- */
 .tl>.hline:first-child>span{top:0}
 .tlwrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 14px calc(96px + var(--sb))}
+
+/* ---- 课表纵览 ---- */
+body.grid-mode .striprow{display:none}      /* 课表视图自带周次条，日期条留着会打架 */
+body.grid-mode #ddlBar{display:none!important}  /* 课表是看图，不掺截止任务，干净些 */
+.gridwrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 8px}
+.gbar{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;padding:2px 0 8px;flex:none}
+.gtoday{position:absolute;right:0;top:50%;transform:translateY(-50%);
+  font-size:11.5px;font-weight:600;color:var(--accent);padding:5px 10px;border-radius:20px;
+  background:var(--accent-soft);white-space:nowrap}
+.gbtn{width:34px;height:34px;border-radius:50%;background:var(--chip);color:var(--text);font-size:19px;line-height:1;
+  display:grid;place-items:center;padding-bottom:2px}
+.gbtn:active{background:var(--chip-2)}
+.gbtn[disabled]{opacity:.3}
+.gt{font-size:15.5px;font-weight:600;min-width:104px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.gt em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--accent);margin-left:4px}
+.gscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;padding-bottom:calc(90px + var(--sb))}
+/* 每周一张"纸"，横向排成一条轨道；切周时整条轨道平移一格，
+   中途看到的是上一张的右半 + 下一张的左半，没有透明度变化。 */
+.gtrack{display:flex;width:100%;will-change:transform}
+.gg{flex:0 0 100%;min-width:0;display:grid;
+  grid-template-columns:38px repeat(7,minmax(0,1fr));gap:2px;padding:0 1px}
+@media (prefers-reduced-motion: reduce){
+  .gtrack{transition:none!important}
+}
+.gh{display:flex;flex-direction:column;align-items:center;gap:1px;
+  font-size:10.5px;color:var(--text-3);padding:4px 0 3px;font-weight:500;line-height:1.1}
+.gh em{font-style:normal;font-size:9px;font-weight:500;color:var(--text-3);
+  opacity:.75;font-variant-numeric:tabular-nums}
+.gh.today{color:var(--accent);font-weight:700}
+.gh.today em{color:var(--accent);opacity:1;font-weight:700}
+.gj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.5px;padding:2px 0}
+.gj b{font-size:11px;color:var(--text-2);font-weight:600;line-height:1;margin-bottom:1.5px}
+.gj span{font-size:7.5px;color:var(--text-3);line-height:1.12;font-variant-numeric:tabular-nums}
+.gc{background:var(--chip);border-radius:8px;min-height:46px}
+.gc.has{color:#fff;padding:5px 3px 4px;overflow:hidden;display:flex;flex-direction:column;gap:2px;
+  box-shadow:0 1px 2px rgba(60,50,35,.12)}
+.gc.has:active{filter:brightness(.93)}
+.gc .n{font-size:9.5px;font-weight:600;line-height:1.25;letter-spacing:-.1px;word-break:break-all;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.gc .p{font-size:8px;line-height:1.2;opacity:.9;word-break:break-all;margin-top:1px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc .more{position:absolute;right:3px;bottom:3px;font-size:8px;background:rgba(0,0,0,.28);
+  border-radius:5px;padding:0 3px;line-height:1.3}
+.gc.has{position:relative}
+.gempty{padding:40px 24px;text-align:center;color:var(--text-3);font-size:13px;line-height:1.8}
+.gempty button{margin-top:14px;background:var(--accent);color:#fff;border:0;border-radius:12px;
+  padding:11px 22px;font:600 14px system-ui}
 .tl{position:relative}
 .btime{position:absolute;left:0;width:calc(var(--gutter) - 12px);text-align:right;
   font-size:11.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.2px;
@@ -2317,6 +2365,7 @@ html.standalone,html.standalone body{background:var(--bg)}
         <div class="viewseg" id="modeSeg">
           <button data-m="scale" class="on" aria-label="Временная шкала" data-i18n-aria="Временная шкала"><svg viewBox="0 0 24 24"><path d="M4 3v18"/><rect x="8" y="4.5" width="12" height="6" rx="2"/><rect x="8" y="13.5" width="8.5" height="6" rx="2"/></svg></button>
           <button data-m="list" aria-label="Список" data-i18n-aria="Список"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+          <button data-m="grid" aria-label="课表" data-i18n-aria="课表"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M9 9v12M15 9v12"/></svg></button>
         </div>
         <button class="ib" id="bCal" aria-label="月历" data-i18n-aria="月历"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
         <button class="ib" id="bSet1" aria-label="Настройки" data-i18n-aria="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 008 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H2a2 2 0 110-4h.1A1.6 1.6 0 004.6 8a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V2a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H22a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></button>
@@ -2330,6 +2379,15 @@ html.standalone,html.standalone body{background:var(--bg)}
     <button class="ddlbar" id="ddlBar" hidden></button>
     <div class="tlwrap" id="tlwrap"><div class="anybox" id="anybox" hidden></div><div class="tl" id="tl"></div></div>
     <div class="scroll" id="daylist" hidden></div>
+    <div class="gridwrap" id="gridwrap" hidden>
+      <div class="gbar">
+        <button class="gbtn" id="gwPrev" aria-label="上一周">‹</button>
+        <div class="gt" id="gwTitle">第 1 周</div>
+        <button class="gbtn" id="gwNext" aria-label="下一周">›</button>
+        <button class="gtoday" id="gwToday" hidden>本周</button>
+      </div>
+      <div class="gscroll" id="gscroll"><div class="gtrack" id="gtrack"><div class="gg" id="gg"></div></div></div>
+    </div>
   </section>
 
   <section class="view" id="v-list">
@@ -2752,7 +2810,7 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
-var BUILD='2.0.55'; var VCODE=170;
+var BUILD='2.0.57'; var VCODE=172;
 /* 装进 APK 后以安装包里的真实版本为准 —— 免得改了 manifest 忘了改这两行 */
 (function(){
   try{
@@ -4839,7 +4897,7 @@ function renderToday(){
 }
 
 /* ---------- render ---------- */
-function render(){snapToday();renderToday();renderHead();renderStrip();renderTimeline();renderDayList();renderBacklog();renderArchive();renderNotes();renderDDL();applyTlTop();try{pushWidget();}catch(e){}}
+function render(){snapToday();renderToday();renderHead();renderStrip();renderTimeline();renderDayList();renderBacklog();renderArchive();renderNotes();renderDDL();applyTlTop();try{renderGrid();}catch(e){}try{pushWidget();}catch(e){}}
 
 /* 日期标题按可用宽度自动缩字号，宁可小一点也要显示全，不再出现「11月…」 */
 function fitDayTitle(){
@@ -4854,6 +4912,22 @@ function fitDayTitle(){
   if(svg && sp.scrollWidth>sp.clientWidth+1) svg.style.display='none';   // 还放不下就先舍箭头，字不能省
 }
 function renderHead(){
+  /* 课表模式下顶部跟周次走：避免「列表滑到明天、课表还在本周」这种两套状态打架 */
+  if(S.settings && S.settings.mode==='grid'){
+    var gw=GRID_WEEK||termWeekOf(S.date)||1;
+    var a0=fromISO(dateOfWeek(gw,0)), a1=fromISO(dateOfWeek(gw,6));
+    var tt=$('#dTitleText');
+    if(tt) tt.textContent=(isEN()?('Week '+gw):('第 '+gw+' 周'));
+    var sub=$('#dSub');
+    if(sub) sub.textContent=(isEN()
+      ? (a0.getMonth()+1)+'/'+a0.getDate()+' – '+(a1.getMonth()+1)+'/'+a1.getDate()
+      : (a0.getMonth()+1)+'月'+a0.getDate()+'日 – '+(a1.getMonth()+1)+'月'+a1.getDate()+'日');
+    var sub2=$('#dSub2'); if(sub2) sub2.textContent='';
+    var wk0=$('#dWeek'); if(wk0) wk0.textContent='';
+    var bt0=$('#bToday'); if(bt0) bt0.hidden=true;
+    try{ fitDayTitle(); }catch(e){}
+    return;
+  }
   var dl=dayTaskList(S.date);
   var all=dl.map(function(x){return x.t;});
   var dn=dl.filter(function(x){return x.done;}).length;
@@ -8176,6 +8250,8 @@ var HELP=[
  '课程不是任务，是背景。导入后它会直接画在日程页的时间轴上，和任务同一条线：\n课程块：虚线描边 + 浅底 + 左侧细色条，不能打勾\n任务块：实底 + 左侧优先级色条，能打勾\n\n课程不占精力、不进任务页、不影响完成率。'],
 ['怎么导入课表？',
  '设置 → 课表 → 导入 → 选 Excel 文件。\n支持 .xlsx / .xls / .csv，教务系统导出的两种都认：网格课表（星期在表头、纵向是节次）和明细表（一行一门课）。文件里有多张表格时，会自动挑能读出课的那张。\n\n课表里带了作息时间会问你要不要一起更新节次；带了开学日期会问你要不要设成第一周。\n导入前会先列一遍识别结果，认不出的行会单独标出来，不会静默丢掉。'],
+['能按周看整个学期的课表吗？',
+ '能。日程页顶上那个网格图标，点一下就是整学期的课表，用上下箭头、或者左右滑动都能切周。\n\n每一格只显示那一周真的有的课：只上 1-8 周的课，翻到第 9 周就自动消失，不用自己记。\n点任意一节可以看课名、教室、老师和上课周次。\n\n今天那一列会标出来；翻到别的周时，右上角会出现「本周」，点一下直接跳回来。'],
 ['课表导不进去怎么办？',
  '先看文件对不对：教务系统里「学生个人课表」导出的 Excel 一般都能认 —— 网格样式的（星期在表头、纵向是节次）和一行一门课的明细表都支持，一个格子里混着课名周次地点老师、一格塞好几门课、文字被切到下一行，也都能拼回来。\n\n如果一门课都没读出来，导入页面下面会出现「让 AI 帮你转一下」：\n① 点「复制这段话」\n② 连同课表文件或截图，一起发给豆包、元宝、DeepSeek 之类的 AI\n③ 把它整理好的内容粘回那一栏，点「解析并预览」\n\n不用自己改 Excel。再不行还有「手动粘贴」，一行一门课贴进去就行：课程名|星期|节次|周次|地点|教师。'],
 ['桌面小组件的课表，和 App 里的一样吗？',
@@ -8302,6 +8378,8 @@ var HELP_EN=[
 ['How do classes get onto the timeline?',
  'Classes are not tasks, they are background. After import they are drawn on the day timeline alongside tasks:\nclass block — dashed border, pale fill, thin colour bar, cannot be ticked\ntask block — solid fill, priority bar, can be ticked\n\nClasses cost no focus, do not appear in Tasks and do not affect the completion rate.'],
 ['How do I import my schedule?',
+['Can I see the whole semester, week by week?',
+ 'Yes. Tap the grid icon at the top of the Day page \u2014 the whole semester on one screen. Switch weeks with the arrows or by swiping left or right.\n\nEach week only shows the classes that actually run then: a course taught in weeks 1-8 disappears from week 9 onwards.\nTap any block to see the name, room, teacher and week range.\n\nToday\u2019s column is highlighted; when you are looking at another week, a \u201cThis week\u201d button appears in the corner.'],
  'Settings → Class schedule → Import → choose the Excel file.\n.xlsx / .xls / .csv are supported; both grid timetables (weekdays across the top, periods down the side) and class-detail sheets (one row per class) work. When the file has several sheets, the one that yields classes is picked automatically.\n\nIf the file carries its own period times or term start date, you are asked whether to apply them.\nYou will see a preview before importing; rows it cannot read are listed, never silently dropped.'],
 ['The timetable will not import - what do I do?',
  'First check the file itself: the student timetable exported from most school systems is fine - both the grid layout (weekdays across the top, periods down the side) and the one-row-per-class layout. A cell that mixes name, weeks, room and teacher, a cell holding several classes, even text that got pushed onto the next row, all get stitched back together.\n\nIf not a single class is read, an extra block appears at the bottom of the import screen.\n(1) Tap "Copy this text".\n(2) Send it together with your timetable - file or screenshot - to any AI chat: Doubao, Yuanbao, DeepSeek.\n(3) Paste the result into the box and tap "Parse & preview".\n\nYou never have to edit the spreadsheet. "Paste it instead" still works too - one class per line: name|weekday|period|weeks|room|teacher.'],
@@ -9863,8 +9941,185 @@ function setMode(m){
   S.settings.mode=m; save();
   $('#tlwrap').hidden=(m!=='scale');
   $('#daylist').hidden=(m!=='list');
+  $('#gridwrap').hidden=(m!=='grid');
+  document.body.classList.toggle('grid-mode', m==='grid');
   $$('#modeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});
   if(m==='scale'){ setTimeout(applyTlTop,60); }   // 切回时间轴：还记得上次停在哪就停在哪
+  if(m==='grid'){ renderGrid(); }
+  try{ renderHead(); }catch(e){}   // 顶部标题在课表里显示周次、在别的模式显示日期，切换时要立刻换过来
+}
+
+/* ================= 课表纵览 =================
+   按教学周把整学期铺成一张网格：左侧节次、七列星期、课程块跨节显示。
+   数据直接用 S.courses（含 weeks 周次数组），不经过逐日的 coursesOn，
+   这样切到任意一周都能立刻画出来。 */
+var GRID_WEEK=0;   // 0 = 还没选过，默认落在当前周
+function gridMaxWeek(){
+  var m=1;
+  (S.courses||[]).forEach(function(c){
+    (c.weeks||[]).forEach(function(w){ if(w>m) m=w; });
+  });
+  var cur=termWeekOf(todayISO()); if(cur>m) m=cur;
+  return Math.max(m,20);            // 没写周次的课按每週算，至少铺满 20 周
+}
+function gridMaxPeriod(){
+  var m=1;
+  (S.courses||[]).forEach(function(c){ if(c.j2>m) m=c.j2; if(c.j1>m) m=c.j1; });
+  return Math.max(m,5);
+}
+function dateOfWeek(wk,wd){
+  var st=S.settings.termStart;
+  if(!st) return todayISO();
+  return addDays(st,(wk-1)*7+wd);
+}
+/* 切上下周：按钮、左右滑动、键盘方向键都走这里 */
+function gridShift(dir){
+  var maxW=gridMaxWeek();
+  var n=GRID_WEEK+dir;
+  if(n<1||n>maxW) return;
+  GRID_WEEK=n;
+  renderGrid(dir);
+  var gs=$('#gscroll'); if(gs) gs.scrollTop=0;
+}
+/* 切周 = 轨道横向平移一格。
+   下一周：轨道排成 [旧的][新的]，从 0 平移到 -100%
+   上一周：轨道排成 [新的][旧的]，从 -100% 平移到 0
+   平移过程中两格并排露出来，就是"左半 + 右半"的中间态。 */
+var __gSliding=false;
+function gridSlide(newEl, dir){
+  var track=$('#gtrack'); if(!track) return;
+  var oldEl=null;
+  var kids=track.querySelectorAll('.gg');
+  for(var i=0;i<kids.length;i++){ if(kids[i]!==newEl) { if(oldEl) kids[i].parentNode.removeChild(kids[i]); else oldEl=kids[i]; } }
+
+  track.style.transition='none';
+  if(!oldEl){
+    track.appendChild(newEl);
+    track.style.transform='translateX(0)';
+    return;
+  }
+  if(dir>0){ track.appendChild(newEl);      track.style.transform='translateX(0)'; }
+  else     { track.insertBefore(newEl, oldEl); track.style.transform='translateX(-100%)'; }
+  void track.offsetWidth;                   // 强制重排，连续切周时动画才会重播
+
+  track.style.transition='transform .30s cubic-bezier(.25,.8,.3,1)';
+  track.style.transform=(dir>0)?'translateX(-100%)':'translateX(0)';
+
+  __gSliding=true;
+  var done=false;
+  function fin(){
+    if(done) return; done=true;
+    track.style.transition='none';
+    if(oldEl&&oldEl.parentNode) oldEl.parentNode.removeChild(oldEl);
+    track.style.transform='translateX(0)';
+    __gSliding=false;
+  }
+  newEl.addEventListener('transitionend', fin);
+  setTimeout(fin, 420);                     // 兜底，transitionend 偶尔不触发
+}
+function bindGridCards(root){
+  $$('.gc.has',root).forEach(function(el){
+    el.addEventListener('click',function(){
+      var c=courseById(el.dataset.cid); if(!c) return;
+      openCourseOf(c.id,dateOfWeek(GRID_WEEK,c.wd),c.j1);
+    });
+  });
+}
+function renderGrid(animDir){
+  var box=$('#gridwrap'); if(!box||box.hidden) return;
+  if(__gSliding) return;                    // 平移进行中不重绘，免得把轨道打断
+  var track=$('#gtrack'), title=$('#gwTitle');
+  if(!track) return;
+  var host=track.querySelector('.gg');
+  if(!host){ host=document.createElement('div'); host.className='gg'; track.appendChild(host); }
+
+  var hasData=(S.courses&&S.courses.length)?true:false;
+  var maxW=gridMaxWeek();
+  if(!GRID_WEEK) GRID_WEEK=Math.min(maxW,Math.max(1,termWeekOf(todayISO())));
+  if(GRID_WEEK<1) GRID_WEEK=1;
+  if(GRID_WEEK>maxW) GRID_WEEK=maxW;
+
+  var curWk=termWeekOf(todayISO());
+  title.innerHTML=(isEN()?'Week ':'第 ')+GRID_WEEK+(isEN()?'':' 周')+
+    (GRID_WEEK===curWk?(isEN()?'<em>this week</em>':'<em>本周</em>'):'');
+  $('#gwPrev').disabled=(GRID_WEEK<=1);
+  $('#gwNext').disabled=(GRID_WEEK>=maxW);
+  var gtoday=$('#gwToday');
+  if(gtoday){ gtoday.hidden=(GRID_WEEK===curWk); gtoday.textContent=(isEN()?'This week':'本周'); }
+  try{ renderHead(); }catch(e){}
+
+  if(!hasData){
+    host.style.display='block';
+    host.innerHTML='<div class="gempty">'+(isEN()
+      ? 'No timetable yet.<br>Import it from Settings → Class schedule,<br>then all weeks show up here.'
+      : '还没有课表。<br>在「设置 → 课表」里导入一次，<br>之后这里就能看每一周了。')+
+      '<br><button id="gImp">'+(isEN()?'Import':'去导入')+'</button></div>';
+    $('#gImp').addEventListener('click',function(){ openSettings(); });
+    return;
+  }
+  host.style.display='';
+
+  var maxJ=gridMaxPeriod();
+  var WDC=['一','二','三','四','五','六','日'];
+  var WDE=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var wdNames=isEN()?WDE:WDC;
+  var todayWd=(fromISO(todayISO()).getDay()+6)%7;
+
+  // 这一周有哪些课
+  var list=(S.courses||[]).filter(function(c){
+    if(!c.weeks||!c.weeks.length) return true;          // 没写周次 = 每周都上
+    return c.weeks.indexOf(GRID_WEEK)>=0;
+  });
+
+  // 同一格有多门课（冲突）时记个数，卡片上加角标
+  var cellCnt={};
+  list.forEach(function(c){
+    for(var j=c.j1;j<=c.j2;j++){ var k=c.wd+'_'+j; cellCnt[k]=(cellCnt[k]||0)+1; }
+  });
+
+  var h='';
+  // 表头：星期 + 这一周对应的日期
+  h+='<div class="gh" style="grid-row:1;grid-column:1"></div>';
+  for(var wd=0;wd<7;wd++){
+    var dObj=fromISO(dateOfWeek(GRID_WEEK,wd));
+    var dNum=dObj.getDate();
+    var dTxt=(dNum===1)?((dObj.getMonth()+1)+'/1'):String(dNum);   // 跨月那格写成 12/1，免得看成 1 号
+    h+='<div class="gh'+(wd===todayWd&&GRID_WEEK===curWk?' today':'')+'" style="grid-row:1;grid-column:'+(wd+2)+'">'+
+       '<span>'+wdNames[wd]+'</span><em>'+dTxt+'</em></div>';
+  }
+  // 节次行 + 空格（节次号 + 上课时间 + 下课时间）
+  for(var j=1;j<=maxJ;j++){
+    var p=periodOf(j);
+    h+='<div class="gj" style="grid-row:'+(j+1)+';grid-column:1"><b>'+j+'</b>'+
+       (p&&p.s!=null?'<span>'+hhmm(p.s)+'</span>':'')+
+       (p&&p.e!=null?'<span>'+hhmm(p.e)+'</span>':'')+'</div>';
+    for(var w2=0;w2<7;w2++){
+      h+='<div class="gc" style="grid-row:'+(j+1)+';grid-column:'+(w2+2)+'"></div>';
+    }
+  }
+  // 课程块：跨 j1..j2 行
+  list.forEach(function(c){
+    var span=c.j2-c.j1+1;
+    var extra='';
+    if(span>0){
+      var k0=c.wd+'_'+c.j1;
+      if((cellCnt[k0]||0)>1) extra='<span class="more">+'+(cellCnt[k0]-1)+'</span>';
+    }
+    h+='<div class="gc has" data-cid="'+c.id+'" style="grid-row:'+(c.j1+1)+' / '+(c.j2+2)+
+       ';grid-column:'+(c.wd+2)+';background:'+c.color+'">'+
+       '<div class="n">'+esc(c.name)+'</div>'+
+       (c.place?'<div class="p">'+esc(c.place)+'</div>':'')+extra+'</div>';
+  });
+  if(animDir){
+    var newEl=document.createElement('div');
+    newEl.className='gg';
+    newEl.innerHTML=h;
+    bindGridCards(newEl);
+    gridSlide(newEl, animDir);
+  }else{
+    host.innerHTML=h;
+    bindGridCards(host);
+  }
 }
 function goDay(d){ S.date=d; ensureOccurrences(d); render(); }
 /* 时间轴滚动位置按日期记着：上次停在哪儿，下次进来还停在那儿，不自动跳 */
@@ -9920,6 +10175,16 @@ $$('.tab').forEach(function(b){b.addEventListener('click',function(){setView(b.d
 $('#modeSeg').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(b) setMode(b.dataset.m);
 });
+$('#gwPrev').addEventListener('click',function(){ gridShift(-1); });
+$('#gwNext').addEventListener('click',function(){ gridShift(1); });
+$('#gwToday').addEventListener('click',function(){
+  var cur=Math.max(1,termWeekOf(todayISO()));
+  var d=cur-GRID_WEEK;
+  if(!d) return;
+  GRID_WEEK=cur;
+  renderGrid(d>0?1:-1);
+  var gs=$('#gscroll'); if(gs) gs.scrollTop=0;
+});
 $('#strip').addEventListener('click',function(e){
   var c=e.target.closest('.dcell'); if(c) goDay(c.dataset.d);
 });
@@ -9945,18 +10210,27 @@ $('#fab').addEventListener('click',function(){
   }
 });
 
-/* ---------- swipe between days ---------- */
-(function(){
-  var wrap=$('#tlwrap'), x0=0,y0=0,on=false;
-  wrap.addEventListener('touchstart',function(e){
+/* ---------- 左右滑动切日期 / 切周 ----------
+   三个视图共用一套手势判断：横向位移要够大，而且明显大于纵向，
+   免得和上下滚动打架。 */
+function bindSwipe(el, fn){
+  if(!el) return;
+  var x0=0,y0=0,on=false;
+  el.addEventListener('touchstart',function(e){
     if(e.touches.length!==1||document.body.classList.contains('nosel')){on=false;return;}
     on=true;x0=e.touches[0].clientX;y0=e.touches[0].clientY;
   },{passive:true});
-  wrap.addEventListener('touchend',function(e){
+  el.addEventListener('touchend',function(e){
     if(!on)return;on=false;
     var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-    if(Math.abs(dx)>62&&Math.abs(dx)>Math.abs(dy)*2){ goDay(addDays(S.date,dx<0?1:-1)); }
+    if(Math.abs(dx)>62&&Math.abs(dx)>Math.abs(dy)*2){ fn(dx<0?1:-1); }
   },{passive:true});
+}
+(function(){
+  function daySlide(dir){ goDay(addDays(S.date,dir)); }
+  bindSwipe($('#tlwrap'),  daySlide);   // 时间轴
+  bindSwipe($('#daylist'), daySlide);   // 列表模式
+  bindSwipe($('#gscroll'), function(dir){ gridShift(dir); });   // 课表：切周
 })();
 
 /* ---------- keyboard (desktop) ---------- */
@@ -9964,6 +10238,10 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){closeSheet();return;}
   var tag=(e.target.tagName||'').toLowerCase();
   if(tag==='input'||tag==='textarea'||sheetEl)return;
+  if(S.settings.mode==='grid'&&S.view==='day'){
+    if(e.key==='ArrowLeft'){gridShift(-1);return;}
+    if(e.key==='ArrowRight'){gridShift(1);return;}
+  }
   if(e.key==='ArrowLeft'){goDay(addDays(S.date,-1));}
   else if(e.key==='ArrowRight'){goDay(addDays(S.date,1));}
   else if(e.key==='t'||e.key=="е"){goDay(todayISO());applyTlTop();}

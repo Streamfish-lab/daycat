@@ -34,6 +34,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
+import android.widget.Toast;
+import java.util.Locale;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
@@ -204,6 +206,10 @@ public class MainActivity extends Activity {
         super.onResume();
         // 回到前台时让页面重新登记一次闹钟（划掉 App 会被系统清掉闹钟，重开即恢复）
         callJs("window.__resyncAlarms&&window.__resyncAlarms()");
+        // 让页面按"现在"重新校准：Android 在后台会冻结 JS 定时器，
+        // focus / visibilitychange 也常常不触发，不主动叫一声，
+        // 时间轴上那条「现在」红线就会停在切走前的位置。
+        callJs("window.__onShow&&window.__onShow()");
         // 进前台就把小组件重画一次：用户打开 App 一定看到最新的今天。
         // 重画要出位图压 WebP，放子线程，别卡住进页面。
         final android.content.Context _wc = this;
@@ -944,12 +950,39 @@ public class MainActivity extends Activity {
         return "application/octet-stream";
     }
 
+    private long lastBackAt = 0L;
+
+    /* 返回键 / 全面屏侧滑：先问页面「这一层还要不要退」。
+       页面能关弹窗、能退回上一层就由它处理；实在退无可退了，才提示再按一次退出。 */
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
-        } else {
-            super.onBackPressed();
+        if (web == null) { backExit(); return; }
+        if (web.canGoBack()) { web.goBack(); return; }
+        try {
+            web.evaluateJavascript(
+                "(function(){try{return String(window.__onBack?window.__onBack():'0')}catch(e){return '0'}})()",
+                new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String v) {
+                        if (v != null && v.contains("1")) return;   // 页面已经处理
+                        backExit();
+                    }
+                });
+        } catch (Exception e) {
+            backExit();
         }
+    }
+
+    /* 两秒内连按两次才真的退出，避免误触把 App 关掉 */
+    private void backExit() {
+        long now = System.currentTimeMillis();
+        if (now - lastBackAt < 2000L) {
+            finish();
+            return;
+        }
+        lastBackAt = now;
+        String msg = "zh".equals(Locale.getDefault().getLanguage())
+                ? "再按一次退出" : "Press back again to exit";
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
     }
 }

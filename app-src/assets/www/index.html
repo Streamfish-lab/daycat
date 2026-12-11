@@ -1572,23 +1572,61 @@ html,body{transition:background-color .28s ease,color .28s ease}
   font:700 26px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.4px}
 .ntitle::placeholder{color:var(--text-3)}
 /* панель форматирования снизу, над клавиатурой — как в Заметках iPhone */
-.ntoolbar{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:30;display:flex;align-items:center;gap:6px;
-  padding:8px 12px calc(8px + var(--sb));border-top:.5px solid var(--sep);
+.ntoolbar{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:30;display:flex;align-items:center;gap:4px;
+  padding:6px 8px calc(6px + var(--sb));border-top:.5px solid var(--sep);
   background:var(--bg);
   background:color-mix(in srgb,var(--bg) 92%,transparent);
   -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-body.kb .ntoolbar{padding-bottom:8px}
-.ntoolbar button{flex:none;min-width:42px;height:36px;padding:0 12px;border-radius:9px;background:var(--chip);
-  font-size:15px;color:var(--text);display:grid;place-items:center;transition:background .12s}
-.ntoolbar button:active{background:var(--chip-2)}
+body.kb .ntoolbar{padding-bottom:6px}
+/* 每个按钮：上面图标、下面小字。字是给不知道图标什么意思的人看的 */
+.ntb-scroll{flex:1;min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ntb-scroll::-webkit-scrollbar{display:none}
+.ntoolbar button{flex:none;min-width:46px;height:48px;padding:0 5px;border-radius:11px;
+  background:transparent;color:var(--text);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  transition:background .12s,color .12s}
+.ntoolbar button i.fw{font-weight:800}
+.ntoolbar button i.it{font-style:italic;font-family:Georgia,serif}
+.ntoolbar button i.un{text-decoration:underline;text-underline-offset:2px}
+.ntoolbar button i.stk{text-decoration:line-through}
+.ntoolbar button i.col{font-weight:800;background:linear-gradient(135deg,#D96A5A,#E08A3C 45%,#6E8F76 75%,#5B8DB8);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.ntoolbar button i.clr{text-decoration:line-through;text-decoration-thickness:1.5px;font-weight:600}
+.ntoolbar button i.pic{display:flex;align-items:center;justify-content:center}
+.ntoolbar button i.pic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* 笔记正文里的图片 */
+#nBody img{max-width:100%;height:auto;border-radius:10px;margin:8px 0;display:block}
+.ntoolbar button i{font-style:normal;font-size:16px;line-height:1;font-weight:600;letter-spacing:-.2px}
+.ntoolbar button span{font-size:10px;line-height:1;opacity:.66;white-space:nowrap}
+.ntoolbar button:active{background:var(--chip)}
 .ntoolbar button.on{background:var(--accent);color:#fff}
-.ntoolbar button.h{font-weight:700}
-.ntoolbar button.i{font-style:italic}
-.ntoolbar .aa{font-weight:600;letter-spacing:-.3px}
+.ntoolbar button.on span{opacity:.92}
+.ntoolbar .aa i{font-weight:600}
 .ntoolbar .grow{flex:1}
-.ntoolbar .done{display:none;background:transparent;color:var(--accent);font-weight:600;padding:0 4px}
-body.kb .ntoolbar .done{display:grid}
-.fmtpop{position:fixed;left:12px;right:12px;bottom:calc(var(--kb,0px) + 60px + var(--sb));z-index:31;
+.ntoolbar .done{min-width:62px;height:48px;border-radius:12px;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center}
+.ntoolbar .done span{font-size:14px;font-weight:600;opacity:1}
+/* 点按钮弹出的小面板：颜色 / 列表 / 对齐 */
+.ntpop{position:fixed;left:12px;right:12px;bottom:calc(var(--kb,0px) + 72px + var(--sb));z-index:32;
+  background:var(--surface);border-radius:16px;box-shadow:0 12px 30px -12px rgba(0,0,0,.35),0 0 0 .5px var(--sep);
+  padding:12px 14px;animation:fade .14s}
+.ntpop .ttl{font-size:11.5px;color:var(--text-3);margin-bottom:10px;letter-spacing:.3px}
+.ntpop .row2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ntpop .sw{width:34px;height:34px;border-radius:50%;border:0;flex:none;
+  box-shadow:0 0 0 1px rgba(0,0,0,.08) inset;transition:transform .1s}
+.ntpop .sw:active{transform:scale(.9)}
+.ntpop .sw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.ntpop .sw-def{background:var(--surface);border:1.5px solid var(--line);color:var(--text);
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;font-family:inherit}
+.ntpop .swhint{padding:2px 4px 10px;font-size:11.5px;line-height:1.5;color:var(--text-3);opacity:.9}
+.ntpop .tipbody{padding:0 16px 14px;font-size:13px;line-height:1.7;color:var(--text-2)}
+.ntpop .tipbody b{color:var(--text);font-weight:600}
+.ntpop .opt{flex:1;min-width:74px;height:44px;border-radius:11px;background:var(--chip);
+  color:var(--text);font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ntpop .opt.on{background:var(--accent);color:#fff}
+.ntpop .opt svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.fmtpop{position:fixed;left:12px;right:12px;bottom:calc(var(--kb,0px) + 72px + var(--sb));z-index:31;
   background:var(--surface);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;animation:fade .15s}
 body.kb .fmtpop{bottom:calc(var(--kb,0px) + 60px)}
 .fmtpop button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;
@@ -1641,6 +1679,54 @@ body.kb .fmtpop{bottom:calc(var(--kb,0px) + 60px)}
 /* ---- timeline ---- */
 .tl>.hline:first-child>span{top:0}
 .tlwrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 14px calc(96px + var(--sb))}
+
+/* ---- 课表纵览 ---- */
+body.grid-mode .striprow{display:none}      /* 课表视图自带周次条，日期条留着会打架 */
+body.grid-mode #ddlBar{display:none!important}  /* 课表是看图，不掺截止任务，干净些 */
+.gridwrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 8px}
+.gbar{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;padding:2px 0 8px;flex:none}
+.gtoday{position:absolute;right:0;top:50%;transform:translateY(-50%);
+  font-size:11.5px;font-weight:600;color:var(--accent);padding:5px 10px;border-radius:20px;
+  background:var(--accent-soft);white-space:nowrap}
+.gbtn{width:34px;height:34px;border-radius:50%;background:var(--chip);color:var(--text);font-size:19px;line-height:1;
+  display:grid;place-items:center;padding-bottom:2px}
+.gbtn:active{background:var(--chip-2)}
+.gbtn[disabled]{opacity:.3}
+.gt{font-size:15.5px;font-weight:600;min-width:104px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.gt em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--accent);margin-left:4px}
+.gscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;padding-bottom:calc(90px + var(--sb))}
+/* 每周一张"纸"，横向排成一条轨道；切周时整条轨道平移一格，
+   中途看到的是上一张的右半 + 下一张的左半，没有透明度变化。 */
+.gtrack{display:flex;width:100%;will-change:transform}
+.gg{flex:0 0 100%;min-width:0;display:grid;
+  grid-template-columns:38px repeat(7,minmax(0,1fr));gap:2px;padding:0 1px}
+@media (prefers-reduced-motion: reduce){
+  .gtrack{transition:none!important}
+}
+.gh{display:flex;flex-direction:column;align-items:center;gap:1px;
+  font-size:10.5px;color:var(--text-3);padding:4px 0 3px;font-weight:500;line-height:1.1}
+.gh em{font-style:normal;font-size:9px;font-weight:500;color:var(--text-3);
+  opacity:.75;font-variant-numeric:tabular-nums}
+.gh.today{color:var(--accent);font-weight:700}
+.gh.today em{color:var(--accent);opacity:1;font-weight:700}
+.gj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.5px;padding:2px 0}
+.gj b{font-size:11px;color:var(--text-2);font-weight:600;line-height:1;margin-bottom:1.5px}
+.gj span{font-size:7.5px;color:var(--text-3);line-height:1.12;font-variant-numeric:tabular-nums}
+.gc{background:var(--chip);border-radius:8px;min-height:46px}
+.gc.has{color:#fff;padding:5px 3px 4px;overflow:hidden;display:flex;flex-direction:column;gap:2px;
+  box-shadow:0 1px 2px rgba(60,50,35,.12)}
+.gc.has:active{filter:brightness(.93)}
+.gc .n{font-size:9.5px;font-weight:600;line-height:1.25;letter-spacing:-.1px;word-break:break-all;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.gc .p{font-size:8px;line-height:1.2;opacity:.9;word-break:break-all;margin-top:1px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc .more{position:absolute;right:3px;bottom:3px;font-size:8px;background:rgba(0,0,0,.28);
+  border-radius:5px;padding:0 3px;line-height:1.3}
+.gc.has{position:relative}
+.gempty{padding:40px 24px;text-align:center;color:var(--text-3);font-size:13px;line-height:1.8}
+.gempty button{margin-top:14px;background:var(--accent);color:#fff;border:0;border-radius:12px;
+  padding:11px 22px;font:600 14px system-ui}
 .tl{position:relative}
 .btime{position:absolute;left:0;width:calc(var(--gutter) - 12px);text-align:right;
   font-size:11.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.2px;
@@ -1827,7 +1913,9 @@ html[lang="en"] .block.narrow .btm,html[lang="en"] .cblock.narrow .btm{width:33p
 .fchip .dots{margin-left:1px;opacity:.85;letter-spacing:.5px}
 .fchip.add{color:var(--accent);font-weight:600;padding:7px 14px}
 .finput{flex:none;background:var(--surface);border:0;border-radius:20px;padding:7px 13px;font-size:13.5px;
-  outline:1.5px solid var(--accent);min-width:160px}
+  color:var(--text);outline:none;min-width:160px;
+  box-shadow:inset 0 0 0 1.5px var(--accent),0 1px 3px rgba(96,84,64,.1)}
+.finput::placeholder{color:var(--text-3)}
 
 /* ---- список папок ---- */
 .frow{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border-radius:12px;touch-action:pan-y}
@@ -1989,10 +2077,10 @@ textarea.f-note{width:100%;background:var(--field);border:0;border-radius:12px;p
   color:var(--text);font:inherit;font-size:13.5px}
 .updalt button:active{opacity:.7}
 /* ====== 本地增强：进度 / DDL / 统计 ====== */
-.prog{display:flex;align-items:center;gap:8px;margin-top:9px;height:16px}
-.prog .bar{flex:0 1 150px;height:5px;border-radius:3px;background:var(--chip-2);overflow:hidden}
+.prog{display:flex;align-items:center;gap:8px;margin-top:9px;height:16px;flex:0 1 auto;min-width:0}
+.prog .bar{flex:0 1 150px;min-width:0;height:5px;border-radius:3px;background:var(--chip-2);overflow:hidden}
 .prog .bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--accent);transition:width .45s ease}
-.prog .txt{font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog .txt{flex:none;font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .prog .fire{font-size:12px;color:var(--orange);font-weight:600;white-space:nowrap}
 .ddlbar{display:flex;align-items:center;gap:8px;margin:2px 16px 8px;padding:11px 12px;border-radius:13px;min-height:44px;
   background:var(--accent-soft);border:.5px solid var(--accent-line);color:var(--text);font-size:13px;text-align:left;width:calc(100% - 32px)}
@@ -2254,6 +2342,22 @@ input,textarea,select{font-size:16px}
 .tempty svg{width:44px;height:44px;stroke:var(--text-3);fill:none;stroke-width:1.4;opacity:.7;margin-bottom:8px}
 
 #cf{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+
+/* ========== iOS / PWA 修正 ========== */
+/* 点按不再闪一层灰底 */
+html{-webkit-tap-highlight-color:transparent}
+/* 页面到顶/到底时不带着整个页面弹动，像原生 App */
+body{overscroll-behavior-y:none}
+/* 这两个滚动区原来少了 iOS 惯性滚动 */
+.nbody,.sh-b{-webkit-overflow-scrolling:touch}
+/* —— 以下仅 iOS 生效：键盘弹起时 fixed 元素不跟着乱跳 —— */
+@supports (-webkit-touch-callout:none){
+  .bd,.sheet,.tabbar{-webkit-transform:translateZ(0)}
+  /* 避免长按弹出「存储图片/打开链接」的原生菜单，输入区除外 */
+  .tab,.fab,.tick,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+}
+/* 添加到主屏幕后（真实全屏）隐藏任何多余的白边 */
+html.standalone,html.standalone body{background:var(--bg)}
 </style>
 
 <div class="app">
@@ -2299,6 +2403,7 @@ input,textarea,select{font-size:16px}
         <div class="viewseg" id="modeSeg">
           <button data-m="scale" class="on" aria-label="Временная шкала" data-i18n-aria="Временная шкала"><svg viewBox="0 0 24 24"><path d="M4 3v18"/><rect x="8" y="4.5" width="12" height="6" rx="2"/><rect x="8" y="13.5" width="8.5" height="6" rx="2"/></svg></button>
           <button data-m="list" aria-label="Список" data-i18n-aria="Список"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+          <button data-m="grid" aria-label="课表" data-i18n-aria="课表"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M9 9v12M15 9v12"/></svg></button>
         </div>
         <button class="ib" id="bCal" aria-label="月历" data-i18n-aria="月历"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
         <button class="ib" id="bSet1" aria-label="Настройки" data-i18n-aria="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 008 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H2a2 2 0 110-4h.1A1.6 1.6 0 004.6 8a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V2a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H22a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></button>
@@ -2312,6 +2417,15 @@ input,textarea,select{font-size:16px}
     <button class="ddlbar" id="ddlBar" hidden></button>
     <div class="tlwrap" id="tlwrap"><div class="anybox" id="anybox" hidden></div><div class="tl" id="tl"></div></div>
     <div class="scroll" id="daylist" hidden></div>
+    <div class="gridwrap" id="gridwrap" hidden>
+      <div class="gbar">
+        <button class="gbtn" id="gwPrev" aria-label="上一周">‹</button>
+        <div class="gt" id="gwTitle">第 1 周</div>
+        <button class="gbtn" id="gwNext" aria-label="下一周">›</button>
+        <button class="gtoday" id="gwToday" hidden>本周</button>
+      </div>
+      <div class="gscroll" id="gscroll"><div class="gtrack" id="gtrack"><div class="gg" id="gg"></div></div></div>
+    </div>
   </section>
 
   <section class="view" id="v-list">
@@ -2358,14 +2472,21 @@ input,textarea,select{font-size:16px}
     <input class="ntitle" id="nTitle" placeholder="Заголовок" data-i18n-ph="Заголовок" autocomplete="off">
     <div class="nbody" id="nBody" contenteditable="true" data-ph="Начните писать…" data-i18n-ph="Начните писать…"></div>
     <div class="ntoolbar" id="nToolbar" hidden>
-      <button class="aa" id="nAa" aria-label="Стиль">Aa</button>
-      <button data-cmd="insertUnorderedList" aria-label="• Список" data-i18n-aria="• Список">•</button>
-      <button data-cmd="insertOrderedList" aria-label="1. Список" data-i18n-aria="1. Список">1.</button>
-      <button data-cmd="bold" class="h" data-i18n="Ж">Ж</button>
-      <button data-cmd="italic" class="i" data-i18n="К">К</button>
-      <div class="grow"></div>
-      <button class="done" id="nDone" data-i18n="Готово">Готово</button>
+      <div class="ntb-scroll" id="ntbScroll">
+        <button class="aa" id="nAa" aria-label="段落样式"><i>Aa</i><span>样式</span></button>
+        <button id="nClear" aria-label="清除格式"><i class="clr">T</i><span>清格式</span></button>
+        <button id="nImg" aria-label="插入图片"><i class="pic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.4"/><path d="M20.5 15.5L15 10l-4 4-2-2-5 5"/></svg></i><span>图片</span></button>
+        <button data-cmd="bold" aria-label="粗体"><i class="fw">B</i><span>粗体</span></button>
+        <button data-cmd="italic" aria-label="斜体"><i class="it">I</i><span>斜体</span></button>
+        <button data-cmd="underline" aria-label="下划线"><i class="un">U</i><span>下划线</span></button>
+        <button data-cmd="strikeThrough" aria-label="删除线"><i class="stk">S</i><span>删除线</span></button>
+        <button id="nColor" aria-label="文字颜色"><i class="col">A</i><span>颜色</span></button>
+        <button id="nList" aria-label="列表"><i>☰</i><span>列表</span></button>
+        <button id="nAlign" aria-label="对齐"><i>≡</i><span>对齐</span></button>
+      </div>
+      <button class="done" id="nDone"><span>完成</span></button>
     </div>
+    <input type="file" id="nImgFile" accept="image/*" style="display:none">
   </section>
 
   <section class="view" id="v-arch">
@@ -2734,7 +2855,7 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
-var BUILD='2.0.52'; var VCODE=166;
+var BUILD='2.0.75'; var VCODE=190;
 /* 装进 APK 后以安装包里的真实版本为准 —— 免得改了 manifest 忘了改这两行 */
 (function(){
   try{
@@ -4821,7 +4942,7 @@ function renderToday(){
 }
 
 /* ---------- render ---------- */
-function render(){snapToday();renderToday();renderHead();renderStrip();renderTimeline();renderDayList();renderBacklog();renderArchive();renderNotes();renderDDL();applyTlTop();try{pushWidget();}catch(e){}}
+function render(){snapToday();renderToday();renderHead();renderStrip();renderTimeline();renderDayList();renderBacklog();renderArchive();renderNotes();renderDDL();applyTlTop();try{renderGrid();}catch(e){}try{pushWidget();}catch(e){}}
 
 /* 日期标题按可用宽度自动缩字号，宁可小一点也要显示全，不再出现「11月…」 */
 function fitDayTitle(){
@@ -4836,6 +4957,22 @@ function fitDayTitle(){
   if(svg && sp.scrollWidth>sp.clientWidth+1) svg.style.display='none';   // 还放不下就先舍箭头，字不能省
 }
 function renderHead(){
+  /* 课表模式下顶部跟周次走：避免「列表滑到明天、课表还在本周」这种两套状态打架 */
+  if(S.settings && S.settings.mode==='grid'){
+    var gw=GRID_WEEK||termWeekOf(S.date)||1;
+    var a0=fromISO(dateOfWeek(gw,0)), a1=fromISO(dateOfWeek(gw,6));
+    var tt=$('#dTitleText');
+    if(tt) tt.textContent=(isEN()?('Week '+gw):('第 '+gw+' 周'));
+    var sub=$('#dSub');
+    if(sub) sub.textContent=(isEN()
+      ? (a0.getMonth()+1)+'/'+a0.getDate()+' – '+(a1.getMonth()+1)+'/'+a1.getDate()
+      : (a0.getMonth()+1)+'月'+a0.getDate()+'日 – '+(a1.getMonth()+1)+'月'+a1.getDate()+'日');
+    var sub2=$('#dSub2'); if(sub2) sub2.textContent='';
+    var wk0=$('#dWeek'); if(wk0) wk0.textContent='';
+    var bt0=$('#bToday'); if(bt0) bt0.hidden=true;
+    try{ fitDayTitle(); }catch(e){}
+    return;
+  }
   var dl=dayTaskList(S.date);
   var all=dl.map(function(x){return x.t;});
   var dn=dl.filter(function(x){return x.done;}).length;
@@ -4846,6 +4983,9 @@ function renderHead(){
     var wkNo=termWeekOf(S.date);
     wkEl.textContent=(wkNo>0)?UIx('weekN',{n:wkNo}):'';
   }
+  /* 只有停在今天才画进度条；翻到别的日期就只留「几分之几」，省地方给「今天」按钮 */
+  var pbar=document.querySelector('.prog .bar');
+  if(pbar) pbar.style.display=(S.date===todayISO())?'':'none';
   var allTotal=all.reduce(function(a,t){return a+(t.dur||0);},0);
   $('#dSub').textContent=all.length
     ? UIx('dsubSum',{a:all.length,b:dn,c:durStr(allTotal)})
@@ -5028,6 +5168,9 @@ function renderTimeline(){
     if(m>=dayMin()&&m<=dayMax()) html+='<div class="now" id="nowline" style="top:'+((m-dayMin())*pxMin())+'px"></div>';
   }
   tl.innerHTML=html;
+  /* 刚插进 DOM 时布局还没算完，这里再校准一次，保证首帧就是对的 */
+  try{ refreshNowLine(); }catch(e){}
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ try{ refreshNowLine(); }catch(e){} });
   $$('.block',tl).forEach(function(el){ wireBlock(el, byId(el.dataset.id)); });
   $$('.cblock',tl).forEach(function(el){
     el.addEventListener('click',function(){ openCourseOf(el.dataset.cid, S.date, +el.dataset.j1); });
@@ -5507,20 +5650,80 @@ function archHTML(t){
 }
 
 /* ---------- заметки ---------- */
-var NOTE_TAGS={H2:1,H3:1,P:1,DIV:1,BR:1,UL:1,OL:1,LI:1,B:1,STRONG:1,I:1,EM:1,U:1,S:1};
+var NOTE_TAGS={H2:1,H3:1,P:1,DIV:1,BR:1,UL:1,OL:1,LI:1,B:1,STRONG:1,I:1,EM:1,U:1,S:1,IMG:1,
+  STRIKE:1,HR:1,FONT:1,BLOCKQUOTE:1,SPAN:1};
 function cleanHTML(html){
   var tpl=document.createElement('template'); tpl.innerHTML=html||'';
   (function walk(node){
     var kids=Array.prototype.slice.call(node.childNodes), i, c, tag, r;
     for(i=0;i<kids.length;i++){
       c=kids[i];
-      if(c.nodeType===3) continue;
+      if(c.nodeType===3){
+        /* 输入槽用的零宽占位符不能存进正文 */
+        if(c.data.indexOf('\u200B')>=0){
+          c.data=c.data.replace(/\u200B/g,'');
+          if(!c.data) node.removeChild(c);
+        }
+        continue;
+      }
       if(c.nodeType!==1){ node.removeChild(c); continue; }
       walk(c);
       tag=c.tagName; if(tag==='H1'||tag==='H4') tag='H2';
+      if(tag==='SPAN'){
+        /* 浏览器用 <span style> 表示粗体/斜体/下划线（取消格式时靠它覆盖外层）。
+           只留这三样，别的一律剥掉，免得存进一堆无关键的样式。 */
+        var fw='',fi='',td='',co='';
+        try{
+          fw=c.style.fontWeight||''; fi=c.style.fontStyle||''; co=c.style.color||'';
+          /* 有的浏览器把 text-decoration 拆成了 -line；两个都读一遍 */
+          td=(c.style.textDecorationLine||'')+' '+(c.style.textDecoration||'');
+        }catch(e){}
+        while(c.attributes.length) c.removeAttribute(c.attributes[0].name);
+        /* normal 也要留：它是"取消粗体/斜体"的凭证。
+           只留 bold、把 normal 丢掉的话，存回去一打开，字又会从祖先那里继承成粗的。 */
+        if(/bold|^[6-9]00$/i.test(fw)) c.style.fontWeight='bold';
+        else if(/^normal$/i.test(fw)) c.style.fontWeight='normal';
+        if(/italic/i.test(fi)) c.style.fontStyle='italic';
+        else if(/^normal$/i.test(fi)) c.style.fontStyle='normal';
+        var decs=[];
+        if(/underline/i.test(td)) decs.push('underline');
+        if(/line-through/i.test(td)) decs.push('line-through');
+        if(decs.length) c.style.textDecoration=decs.join(' ');
+        /* 文字颜色也要留：自动输入的彩色字就是靠它记的 */
+        if(co && /^(#[0-9a-f]{3,6}|rgba?\([^)]*\))$/i.test(co)) c.style.color=co;
+        /* 没样式、或者里面根本没字（输入槽留下的空壳）都拆掉，别存进正文 */
+        var txt=(c.textContent||'').replace(/\u200B/g,'');
+        if(!c.getAttribute('style') || !txt.trim()){
+          while(c.firstChild) node.insertBefore(c.firstChild,c);
+          node.removeChild(c);
+        }
+        continue;
+      }
+      if(tag==='IMG'){
+        /* 图片单独处理：只认内嵌的 data:image，其它属性（含外链）一律清掉，
+           免得保存后变成空框或者把外网站点带进来 */
+        var src0=c.getAttribute('src')||'';
+        if(!/^data:image\/[a-z+]+;base64,/i.test(src0)){ node.removeChild(c); continue; }
+        while(c.attributes.length) c.removeAttribute(c.attributes[0].name);
+        c.setAttribute('src',src0);
+        continue;
+      }
       if(!NOTE_TAGS[tag]){ while(c.firstChild) node.insertBefore(c.firstChild,c); node.removeChild(c); continue; }
       if(c.tagName!==tag){ r=document.createElement(tag); while(c.firstChild) r.appendChild(c.firstChild); node.replaceChild(r,c); c=r; }
+      /* 清属性前先记住要留的：对齐方式、字体颜色 —— 这两个是用户主动设的，不能丢 */
+      var keepAlign='';
+      try{ keepAlign=c.style&&c.style.textAlign ? c.style.textAlign : ''; }catch(e){}
+      var keepColor='';
+      if(tag==='FONT'){ keepColor=c.getAttribute('color')||''; if(!/^#[0-9a-fA-F]{3,6}$/.test(keepColor)) keepColor=''; }
       while(c.attributes.length) c.removeAttribute(c.attributes[0].name);
+      if(keepAlign && /^(left|center|right|justify)$/.test(keepAlign)) c.style.textAlign=keepAlign;
+      if(keepColor) c.setAttribute('color',keepColor);
+      /* 颜色被取消后剩下一个光秃秃的 <font>，拆掉，别存进正文 */
+      if(!keepColor && !keepAlign){
+        while(c.firstChild) node.insertBefore(c.firstChild,c);
+        node.removeChild(c);
+        continue;
+      }
     }
   })(tpl.content);
   // пустые абзацы, которые остаются после execCommand, дают лишние отступы
@@ -5634,6 +5837,8 @@ function openNote(id){
   $('#nBody').innerHTML=x.body||'';
   setView('note');
   updNoteMeta(false);
+  /* 进来先把工具栏状态刷一遍：上一个笔记里点过粗体，这里不该还亮着 */
+  try{ syncToolbar(); }catch(e){}
   if(!x.title&&!x.body) setTimeout(function(){ $('#nTitle').focus(); },60);
 }
 function newNote(){
@@ -5659,6 +5864,26 @@ function closeNote(){
 function queueNote(){ updNoteMeta(false); clearTimeout(noteTimer); noteTimer=setTimeout(flushNote,600); }
 $('#nTitle').addEventListener('input',queueNote);
 $('#nBody').addEventListener('input',queueNote);
+/* 打完字就把刚打的这几个字按开关重新包一遍。
+   浏览器会把光标处原来的样式原样继承给新字，所以必须在这里掰回来。
+   e.isComposing 为真时是中文还没上屏，先别动。 */
+$('#nBody').addEventListener('input',function(e){
+  try{
+    if(e.isComposing) return;
+    if(e.inputType && e.inputType.indexOf('insert')!==0) return;
+    var d=(typeof e.data==='string')?e.data:'';
+    if(!d.length) return;
+    fixRun(d.length);
+  }catch(err){}
+});
+/* 中文输入法：拼音上屏后统一修正一次 */
+$('#nBody').addEventListener('compositionend',function(e){
+  try{
+    var d=e.data||'';
+    if(!d.length) return;
+    setTimeout(function(){ try{ fixRun(d.length); }catch(err){} }, 0);
+  }catch(err){}
+});
 
 /* Markdown 快捷输入：行首打 # / ## / - / 1. / > 再按空格，直接变成对应格式。
    只在「整块内容就是这几个符号」时转换，避免误伤正常输入；出错就静默跳过。 */
@@ -5700,13 +5925,55 @@ $('#nDel').addEventListener('click',function(){
 });
 function exec(cmd,val){
   var body=$('#nBody'), sel=window.getSelection();
-  if(!sel.rangeCount||!body.contains(sel.anchorNode)) body.focus();
-  try{ document.execCommand(cmd,false,val?'<'+val+'>':null); }catch(e){}
+  var inBody = sel && sel.rangeCount && sel.anchorNode && body.contains(sel.anchorNode);
+  if(!inBody){
+    /* 光标不在正文里：先把它放到末尾，否则命令会作用在莫名其妙的地方 */
+    body.focus();
+    try{
+      var r=document.createRange();
+      r.selectNodeContents(body); r.collapse(false);
+      sel.removeAllRanges(); sel.addRange(r);
+    }catch(e){}
+  }
+  try{
+    /* 颜色、对齐这类命令要的是原值；只有 formatBlock 需要 <H2> 这种写法。
+       原来一律包成 <val>，导致 foreColor('#C0392B') 变成 '<#C0392B>'，直接失效。 */
+    /* 粗/斜/下划线/删除线用「内联样式」实现：取消时浏览器会生成
+       <span style="font-weight:normal"> 覆盖外层，状态判断才准。
+       颜色则相反，要用 <font color> 这种老写法，保存时才好保留。 */
+    var inlineFmt=(cmd==='bold'||cmd==='italic'||cmd==='underline'||cmd==='strikeThrough');
+    try{ document.execCommand('styleWithCSS', false, inlineFmt); }catch(e0){}
+    if(cmd==='formatBlock') document.execCommand(cmd,false,'<'+val+'>');
+    else if(val!=null && val!=='') document.execCommand(cmd,false,val);
+    else document.execCommand(cmd,false,null);
+  }catch(e){}
   queueNote(); syncToolbar(); keepCaret();
+}
+/* 清掉所有格式：粗斜体下划线删除线颜色 → 段落回到正文 → 退出列表 */
+function clearFmt(){
+  var body=$('#nBody');
+  try{ body.focus(); }catch(e){}
+  try{ document.execCommand('removeFormat'); }catch(e){}
+  try{
+    if(document.queryCommandState('insertUnorderedList')) document.execCommand('insertUnorderedList',false,null);
+    if(document.queryCommandState('insertOrderedList'))  document.execCommand('insertOrderedList',false,null);
+  }catch(e){}
+  try{ document.execCommand('formatBlock',false,'<P>'); }catch(e){}
+  queueNote(); syncToolbar();
 }
 function wireFmt(el){
   el.addEventListener('mousedown',function(e){ e.preventDefault(); });   // не терять выделение
-  el.addEventListener('click',function(){ exec(el.dataset.cmd, el.dataset.val); });
+  el.addEventListener('click',function(){
+    var cmd=el.dataset.cmd;
+    if(FMTMAP[cmd]){
+      /* 粗体/斜体/下划线/删除线全部自己管，不再用 execCommand：
+         它会在光标处塞一堆空标签、还会把光标处的旧样式带进新字里，
+         「取消了这个、那个却冒出来」就是这么来的。 */
+      toggleFmt(cmd);
+      return;
+    }
+    exec(cmd, el.dataset.val);
+  });
 }
 $$('#nToolbar button[data-cmd]').forEach(wireFmt);
 
@@ -5719,21 +5986,835 @@ function curBlock(){
   }
   return 'P';
 }
+/* 光标现在是不是落在某个标签里面。
+   不用 queryCommandState：它判断的是"计算样式"，<strike> 会把 underline 的状态带错，
+   点删除线时下划线按钮跟着亮就是这个原因。顺着 DOM 往上找标签最准。 */
+function selInside(names){
+  var body=$('#nBody');
+  if(!body) return false;
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount) return false;
+  var n=sel.getRangeAt(0).startContainer;
+  while(n && n!==body){
+    if(n.nodeType===1 && names.indexOf(n.tagName)>=0) return true;
+    n=n.parentNode;
+  }
+  return false;
+}
+function selBlockTag(){
+  var body=$('#nBody');
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount) return '';
+  var n=sel.getRangeAt(0).startContainer;
+  while(n && n!==body){
+    if(n.nodeType===1 && /^(P|DIV|H2|H3|LI|BLOCKQUOTE)$/.test(n.tagName)) return n.tagName;
+    n=n.parentNode;
+  }
+  return '';
+}
+/* 按钮该不该亮，看两件事：
+   1) queryCommandState —— 它能反映"待应用"状态：光标在普通文字上点一下加粗，
+      浏览器进入 pending 模式，此时 DOM 还没变，但之后打的字会自动加粗。
+      只查 DOM 的话这个状态看不到，按钮不亮，用户就不知道自己已经在加粗模式里了。
+   2) 顺着标签找 —— 光标落在已有格式的文字上时，DOM 检查更准。
+   两者取或。但 underline / strike 会互相带错（<strike> 会让 underline 也报 true），
+   所以这两项额外排掉"自己 DOM 里没有、但另一个标签存在"的情况。 */
+function fmtOn(cmd, tags, clash){
+  var q=false;
+  try{ q=document.queryCommandState(cmd); }catch(e){}
+  var dom=selInside(tags);
+  if(!dom && clash && q && selInside(clash)) q=false;
+  return q||dom;
+}
+/* ---- 下划线 / 删除线：自己管，不用 execCommand ----
+   这两条线在 CSS 里是同一个属性 text-decoration 的不同值：
+   "下划线+删除线" 就是 "underline line-through" 一个整体。
+   浏览器的 execCommand('underline') 想把其中一个从组合值里摘掉，
+   实测完全没反应（点了按钮不亮也不灭），所以这里直接改元素的 style。
+   注意写入用简写 text-decoration，读取时简写和 -line 两种都要看：
+   execCommand 生成的是 text-decoration-line，保存再打开后是 text-decoration。 */
+function decoStr(el){
+  if(!el||el.nodeType!==1||!el.style) return '';
+  try{
+    return ((el.style.textDecorationLine||'')+' '+(el.style.textDecoration||'')).toLowerCase();
+  }catch(e){ return ''; }
+}
+/* 取这个元素身上实际生效的线，去重后返回数组。
+   必须去重：简写和 -line 两个属性读到的是同一份值，直接拼接会得到
+   "underline line-through underline line-through"，再拼回去就成了
+   "line-through line-through" —— 非法值，浏览器静默忽略，改了跟没改一样。
+   这就是「点了取消没反应」的真正原因。 */
+function decoList(el){
+  var raw=decoStr(el), parts=raw.split(/\s+/), out=[];
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i];
+    if(!p||p==='none') continue;
+    if(out.indexOf(p)<0) out.push(p);
+  }
+  return out;
+}
+/* 光标处"看起来有没有这条线"。沿祖先链累加，因为父级的线会往下传播、
+   视觉上照样画在子元素文字上，只查最内层会误报成没有。 */
+function decoAt(){
+  var body=$('#nBody');
+  if(!body) return {u:false,s:false};
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount||!sel.anchorNode||!body.contains(sel.anchorNode)) return {u:false,s:false};
+  var u=false, s2=false, n=sel.anchorNode;
+  var p=(n.nodeType===1?n:n.parentNode);
+  while(p && p!==body.parentNode){
+    var cs=null;
+    try{ cs=getComputedStyle(p); }catch(e){ break; }
+    var L=((cs.textDecorationLine||'')+' '+(cs.textDecoration||'')).toLowerCase();
+    if(/underline/.test(L)) u=true;
+    if(/line-through/.test(L)) s2=true;
+    if(p===body) break;
+    p=p.parentNode;
+  }
+  /* 光标落在还没打字的空行时，点了按钮 DOM 不会有任何变化（浏览器进入 pending），
+     只能靠 queryCommandState 才知道"已经处在下划线模式里了"，否则按钮不亮。
+     但这两条线会互相带错：有删除线时 underline 也报 true。所以只在自己
+     DOM 里确实没有、而另一条线也没生效的时候才采纳它。 */
+  if(!u || !s2){
+    var qU=false, qS=false;
+    try{ qU=document.queryCommandState('underline'); }catch(e){}
+    try{ qS=document.queryCommandState('strikeThrough'); }catch(e){}
+    if(!u && qU && !s2) u=true;
+    if(!s2 && qS && !u) s2=true;
+  }
+  return {u:u, s:s2};
+}
+/* 光标处该作用的行内元素。块级元素不能挂格式，会影响整段文字。
+   两种位置都算"在元素上"：
+   1) 光标在元素内部；
+   2) 光标紧贴在元素后面 —— 中文输入打完字后 Chrome 经常把光标放到
+      <span>一二三</span>| 这个位置（anchorNode 是父节点而不是文字），
+      这是最常见的情形，漏掉它格式就挂不上去。 */
+function caretInlineHost(sel){
+  var body=$('#nBody'); if(!body||!sel) return null;
+  var n=sel.anchorNode, off=sel.anchorOffset;
+  if(!n || !body.contains(n)) return null;
+  var INLINE=/^(SPAN|FONT|B|STRONG|I|EM|U|S|STRIKE|A)$/;
+  var p=(n.nodeType===1?n:n.parentNode);
+  while(p && p!==body){
+    if(INLINE.test(p.tagName)) return p;
+    p=p.parentNode;
+  }
+  /* 光标贴在某个行内元素后面 */
+  if(n.nodeType===1 && typeof off==='number' && off>0){
+    var prev=n.childNodes[off-1];
+    if(prev){
+      var q=(prev.nodeType===1?prev:null);
+      while(q && q!==body){
+        if(INLINE.test(q.tagName)) return q;
+        q=q.parentNode;
+      }
+    }
+  }
+  return null;
+}
+/* 光标所在的整块（段落），用来判断是不是空行 */
+function blockNearCaret(sel){
+  var body=$('#nBody'); if(!body||!sel||!sel.anchorNode) return null;
+  var p=(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentNode);
+  while(p && p!==body){
+    if(/^(P|DIV|H2|H3|LI|BLOCKQUOTE)$/.test(p.tagName)) return p;
+    p=p.parentNode;
+  }
+  return body;
+}
+/* 把 where 从元素的 text-decoration 里摘掉，其它线保留 */
+function stripDeco(el, which){
+  if(!el||el.nodeType!==1) return false;
+  var parts=decoList(el).filter(function(x){ return x!==which; });
+  if(parts.length) el.style.setProperty('text-decoration-line', parts.join(' '));
+  else el.style.removeProperty('text-decoration-line');
+  /* 千万别在这里 removeProperty('text-decoration')：
+     Chromium 会把它拆开的 text-decoration-line 一起删掉，
+     表现就是"改完样式整个不见了"。 */
+  if(!parts.length && !el.getAttribute('style')) el.removeAttribute('style');
+  return true;
+}
+function addDeco(el, which){
+  if(!el||el.nodeType!==1) return false;
+  var parts=decoList(el);
+  if(parts.indexOf(which)<0) parts.push(which);
+  /* 统一用 -line 写入，它是真正决定画哪条线的属性 */
+  el.style.setProperty('text-decoration-line', parts.join(' '));
+  return true;
+}
+/* 只取消选中的那几个字：把一个元素切成「前 / 中 / 后」三份，
+   中间那份去掉这条线，前后保持原样。
+   只处理纯文本元素（最常见的情况）；有嵌套子元素的就退回整段处理。 */
+function splitStripDeco(el, which, range){
+  var body=$('#nBody');
+  if(!el||!body.contains(el)) return false;
+  var hasEl=false;
+  for(var i=0;i<el.childNodes.length;i++){ if(el.childNodes[i].nodeType===1){ hasEl=true; break; } }
+  if(hasEl) return stripDeco(el, which);
+  var text=el.textContent, n=text.length;
+  if(!n) return stripDeco(el, which);
+  /* 选区在元素内的起止位置 */
+  var start=0, end=n;
+  try{
+    if(el.contains(range.startContainer)){
+      var r1=document.createRange(); r1.selectNodeContents(el);
+      r1.setEnd(range.startContainer, range.startOffset);
+      start=r1.toString().length;
+    }
+    if(el.contains(range.endContainer)){
+      var r2=document.createRange(); r2.selectNodeContents(el);
+      r2.setEnd(range.endContainer, range.endOffset);
+      end=r2.toString().length;
+    }
+  }catch(e){ return stripDeco(el, which); }
+  start=Math.max(0,Math.min(start,n)); end=Math.max(start,Math.min(end,n));
+  if(start<=0 && end>=n) return stripDeco(el, which);   /* 整段都选中，直接摘 */
+  var frag=document.createDocumentFragment();
+  if(start>0){ var a=el.cloneNode(false); a.textContent=text.slice(0,start); frag.appendChild(a); }
+  var mid=el.cloneNode(false);
+  mid.textContent=text.slice(start,end);
+  /* 注意：cloneNode 会把原元素的样式一起带过来，所以这里必须无条件先清掉，
+     否则「取消」就变成了「原样保留」，选中的那几个字根本不会变。 */
+  mid.style.removeProperty('text-decoration-line');
+  mid.style.removeProperty('text-decoration');
+  var keep=decoList(el).filter(function(x){ return x!==which; });
+  if(keep.length) mid.style.setProperty('text-decoration-line', keep.join(' '));
+  frag.appendChild(mid);
+  if(end<n){ var z=el.cloneNode(false); z.textContent=text.slice(end); frag.appendChild(z); }
+  el.parentNode.replaceChild(frag, el);
+  /* 把光标/选区落到中间那段，方便用户接着操作 */
+  try{
+    var r3=document.createRange(); r3.selectNodeContents(mid);
+    var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(r3);
+  }catch(e){}
+  return true;
+}
+/* 光标状态点按钮 == 只决定「接下来打的字用什么格式」，绝不回头改已经打出来的字。
+   做法：在光标处把一个空 span 塞进去当"输入槽"，光标放进槽里，之后输入的字
+   就落在槽里、只带槽的样式；原来那段文字一点不动。
+   如果光标在一段带格式的文字中间，就把那段从光标处切成左右两半，
+   槽插在中间：<span 原格式>左半</span><span 新格式></span><span 原格式>右半</span>。
+   —— 注意槽必须和原 span 平级，不能嵌在它里面：CSS 的 text-decoration
+   会往下传播，嵌在里面就算自己不写样式，字也照样带线。 */
+/* ================= 输入格式开关 =================
+   下划线和删除线不再"根据文档里的样式反推按钮状态"，而是一个独立的开关：
+   选中 = 接下来打的字带这个效果；取消 = 接下来打的字不带。
+   这样做的好处是不会再出现"点了按钮没反应、按钮一直亮着"——
+   按钮读的是这个开关，点一下就变，跟文档里长什么样完全无关。
+   已经打出来的文字一律不动（想改就选中它们再点）。
+   输入时再把新打的这几个字按开关重新包一遍（fixRun），
+   因为浏览器的输入会老老实实继承光标处原来的样式。 */
+var fmtIn={u:false, s:false, b:false, i:false, color:null};
+/* 四类行内格式统一由这个开关控制。颜色/列表/对齐还是走 execCommand。
+   kind → 开关字段、CSS 属性名、值 */
+var FMTMAP={
+  bold:{key:'b', css:'fontWeight', on:'bold',   off:'normal'},
+  italic:{key:'i', css:'fontStyle',  on:'italic', off:'normal'},
+  underline:{key:'u', deco:'underline'},
+  strikeThrough:{key:'s', deco:'line-through'}
+};
+var fmtLockTs=0;
+function lockFmt(){ fmtLockTs=Date.now(); }
+function fmtButtonState(){
+  return {u:!!fmtIn.u, s:!!fmtIn.s};
+}
+/* 光标移到别处时，开关跟着光标处的实际样式走，
+   这样点进一段带下划线的文字，按钮会亮起来，符合直觉 */
+function syncFmtFromCaret(){
+  var body=$('#nBody'); if(!body) return;
+  /* 刚点过按钮 / 刚修正过输入：这期间光标"移动"是操作本身引起的，
+     不能拿它反过来覆盖开关，否则按钮会因为文档里还是老样子而跳回去。 */
+  if(Date.now()-fmtLockTs<300) return;
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount||!sel.anchorNode||!body.contains(sel.anchorNode)) return;
+  var d=decoAt();
+  fmtIn.u=d.u; fmtIn.s=d.s;
+
+  syncToolbar();
+}
+/* 视觉上到底有没有这两条线：沿祖先链累加。
+   text-decoration 不是继承属性，但会往所有后代身上画，
+   所以子元素自己声明 none 也挡不住，必须一路看到底。 */
+function visDecoOf(el){
+  var body=$('#nBody'), u=false, s2=false, p=el;
+  while(p && p!==body && p!==body.parentNode){
+    var cs=null;
+    try{ cs=getComputedStyle(p); }catch(e){ break; }
+    var L=((cs.textDecorationLine||'')+' '+(cs.textDecoration||'')).toLowerCase();
+    if(/underline/.test(L)) u=true;
+    if(/line-through/.test(L)) s2=true;
+    if(p===body) break;
+    p=p.parentNode;
+  }
+  return {u:u, s:s2};
+}
+/* 只把「刚打进去的那几个字」按开关摆正位置，前面的字一概不碰。
+   这里不能只是"再包一层 span"——CSS 的 text-decoration 会从祖先往下传播，
+   包在带线的元素里面，就算自己不写样式，字看着照样带线。
+   所以做法是：先把刚打的字从文字节点里切出来，再把它从所有带线的祖先元素里
+   提出来，放到它们外面（同一层的兄弟位置），最后按开关给它自己写上样式。 */
+function fixRun(len){
+  var body=$('#nBody'); if(!body) return;
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount||!sel.isCollapsed) return;
+  var n=sel.anchorNode;
+  if(!n||n.nodeType!==3||!body.contains(n)) return;
+  var off=sel.anchorOffset;
+  if(off<1) return;
+  len=Math.min(len||1, off);
+
+  var want=[];
+  if(fmtIn.u) want.push('underline');
+  if(fmtIn.s) want.push('line-through');
+  var wantStr=want.join(' ');
+
+  /* 判断"实际看着有没有线"必须沿祖先链累加：
+     getComputedStyle 返回的是元素自己声明的值，父级的线是"传播"下来的，
+     在子元素上查不到。只看一层就会把"带线"误判成"没线"，于是不修正，
+     用户看到的就是「取消了删除线，打出来的字还是带删除线」。 */
+  var vd=visDecoOf(n.parentNode);
+  var cs0=null;
+  try{ cs0=getComputedStyle(n.parentNode); }catch(e){ return; }
+  var isB=(parseInt(cs0.fontWeight,10)>=600);
+  var isI=(cs0.fontStyle==='italic');
+  var needDeco=(vd.u!==!!fmtIn.u || vd.s!==!!fmtIn.s);
+  var needFont=(isB!==!!fmtIn.b || isI!==!!fmtIn.i);
+  /* 颜色：选中的颜色有值 → 新 span 自己写一遍就能覆盖继承；
+     选的是「默认」→ 必须保证祖先链上没有颜色，否则会继承上来。 */
+  var baseColor='';
+  try{ baseColor=getComputedStyle(body).color; }catch(e){}
+  var curColor=cs0.color;
+  var colorDiff = fmtIn.color ? (curColor!==hexToRgb(fmtIn.color)) : (curColor!==baseColor);
+  if(!needDeco && !needFont && !colorDiff) return;
+
+  var tail=null, head=null;
+  try{
+    tail=n.splitText(off);                    /* n = [0,off) */
+    head=(off-len>0)? n.splitText(off-len) : n;   /* head = 刚打的字 */
+  }catch(e){ return; }
+
+  /* 只有"线"不符才需要搬家（line 会往下传播，挡不住）；
+     粗体斜体是继承属性，新 span 自己写 normal 就能覆盖，不必搬。 */
+  var A=null;
+  if(needDeco || (colorDiff && !fmtIn.color)){
+    /* 找"最外层自己带线"的行内元素。
+       这里必须用 getComputedStyle 而不是读内联样式：<u>、<s> 这类标签的线
+       来自浏览器默认样式，内联样式是空的，读内联会漏掉它们，
+       结果就是搬不出去、新字还留在带下划线的元素里。 */
+    var p=head.parentNode;
+    while(p && p!==body){
+      var cs2=null;
+      try{ cs2=getComputedStyle(p); }catch(e){ break; }
+      var L2=((cs2.textDecorationLine||'')+' '+(cs2.textDecoration||'')).toLowerCase();
+      var hasLine=/underline|line-through/.test(L2);
+      /* 自己声明了颜色的元素也要算进来：切回默认色时得从它里面搬出去，
+         光靠新 span 写 inherit 是盖不住祖先的颜色的 */
+      var ownColor=(p.style&&p.style.color)||(p.getAttribute&&p.getAttribute('color')&&fmtIn.color===null);
+      if((hasLine||ownColor) && /^(SPAN|FONT|B|STRONG|I|EM|U|S|STRIKE|A)$/.test(p.tagName)) A=p;
+      p=p.parentNode;
+    }
+  }
+
+  var ns=document.createElement('span');
+  if(wantStr) ns.style.setProperty('text-decoration-line', wantStr);
+  else if(needDeco) ns.style.setProperty('text-decoration-line','none');
+  /* 粗斜体显式写一遍：不写就会继承祖先的加粗/斜体，
+     用户"取消了粗体"却还是粗的，就是这么来的 */
+  ns.style.fontWeight = fmtIn.b ? 'bold' : 'normal';
+  ns.style.fontStyle  = fmtIn.i ? 'italic' : 'normal';
+  if(fmtIn.color) ns.style.color = fmtIn.color;   /* 默认色时不写，让它自然继承正文色 */
+
+  var done=false;
+  if(A){
+    /* 把 A 从 head 处拆成左右两半，ns 插在中间，这样 ns 的祖先链上就没有线和它冲突了。
+       这里逐个搬节点，不用 Range.extractContents —— 后者在某些情况下会复制节点，
+       搬过去的就不是同一个对象了，样式和位置全乱。 */
+    try{
+      var right=A.cloneNode(false);
+      var cur=head, nxt=null;
+      while(cur){
+        nxt=cur.nextSibling;
+        right.appendChild(cur);      /* appendChild 会把节点从原处移过来 */
+        cur=nxt;
+      }
+      A.parentNode.insertBefore(right, A.nextSibling);
+      ns.appendChild(head);          /* 再把刚打的字从右半段里搬到 ns */
+      right.parentNode.insertBefore(ns, right);
+      done=true;
+    }catch(e){ done=false; }
+  }
+  if(!done){
+    head.parentNode.insertBefore(ns, head);
+    ns.appendChild(head);
+  }
+
+  try{
+    var r2=document.createRange();
+    r2.selectNodeContents(ns); r2.collapse(false);
+    sel.removeAllRanges(); sel.addRange(r2);
+  }catch(e){}
+  lockFmt();
+}
+function openFmtSlot(sel, which, on){
+  var body=$('#nBody'); if(!body) return;
+  var host=caretInlineHost(sel);
+
+  /* 情况一：光标已经在空槽里 —— 直接改它的样式，没有任何字会受影响 */
+  if(host && !host.textContent.replace(/\u200B/g,'')){
+    if(on) addDeco(host,which); else stripDeco(host,which);
+    queueNote(); syncToolbar();
+    try{ keepCaret(); }catch(e){}
+    return;
+  }
+
+  var r=sel.getRangeAt(0);
+  var hollow=document.createElement('span');
+  if(on) hollow.style.setProperty('text-decoration-line', which);
+  /* 槽里必须塞一个零宽字符占位：空的 inline 元素留不住光标，
+     浏览器会把光标规范化到 span 外面去，字就打在外面、格式完全不生效。
+     保存时会把这个字符过滤掉。 */
+  hollow.textContent='\u200B';
+
+  if(host){
+    /* 从光标处把 host 切成两半，右半原样搬到新 span 里 */
+    var tail=r.cloneRange();
+    try{ tail.setEndAfter(host); }catch(e){ tail=null; }
+    var frag=tail?tail.extractContents():null;
+    var right=null;
+    if(frag && frag.childNodes.length){
+      right=host.cloneNode(false);
+      right.appendChild(frag);
+      host.parentNode.insertBefore(right, host.nextSibling);
+    }
+    host.parentNode.insertBefore(hollow, right||host.nextSibling);
+  }else{
+    /* 光标在光秃秃的段落里：直接插槽 */
+    try{ r.insertNode(hollow); }
+    catch(e){ body.appendChild(hollow); }
+  }
+
+  try{
+    var nr=document.createRange();
+    if(hollow.firstChild) nr.setStart(hollow.firstChild, hollow.firstChild.length||1);
+    else nr.setStart(hollow,0);
+    nr.collapse(true);
+    sel.removeAllRanges(); sel.addRange(nr);
+  }catch(e){}
+  queueNote(); syncToolbar();
+  try{ keepCaret(); }catch(e){}
+}
+/* 选区模式：改选中的那一段文字 */
+function applyFmtToSel(kind, on){
+  var body=$('#nBody'), sel=window.getSelection();
+  if(!sel||!sel.rangeCount) return;
+  var r=sel.getRangeAt(0), m=FMTMAP[kind];
+  /* 取消装饰时必须真的把线从元素上摘掉：包一个 none 的 span 是挡不住
+     祖先传下来的线的（text-decoration 会往下画）。 */
+  if(m.deco && !on){
+    var all=body.querySelectorAll('span,u,s,strike,font,b,strong,i,em');
+    var hit=false;
+    for(var i=0;i<all.length;i++){
+      var e=all[i];
+      if(r.intersectsNode(e) && decoList(e).indexOf(m.deco)>=0){ splitStripDeco(e, m.deco, r); hit=true; }
+    }
+    if(!hit){
+      var n0=sel.anchorNode, b0=(n0&&n0.nodeType===1?n0:(n0?n0.parentNode:null));
+      while(b0 && b0!==body && !/^(P|DIV|H2|H3|LI|BLOCKQUOTE)$/.test(b0.tagName)) b0=b0.parentNode;
+      if(b0 && b0!==body && decoStr(b0).indexOf(m.deco)>=0) stripDeco(b0,m.deco);
+    }
+    return;
+  }
+  var sp=document.createElement('span');
+  if(m.deco) sp.style.setProperty('text-decoration-line', m.deco);
+  else sp.style[m.css]= on ? m.on : m.off;
+  try{ r.surroundContents(sp); }
+  catch(e){
+    try{
+      var frag=r.extractContents();
+      sp.appendChild(frag);
+      r.insertNode(sp);
+    }catch(e2){ return; }
+  }
+  try{ sel.removeAllRanges(); sel.addRange(r); }catch(e){}
+}
+/* 点按钮：全是"翻开关"，一次只动一个属性，跟之前选过什么完全无关 */
+function toggleFmt(kind){
+  var body=$('#nBody'), m=FMTMAP[kind];
+  if(!m||!body) return;
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount) return;
+  if(!sel.anchorNode||!body.contains(sel.anchorNode)){
+    try{
+      body.focus();
+      var r0=document.createRange(); r0.selectNodeContents(body); r0.collapse(false);
+      sel.removeAllRanges(); sel.addRange(r0);
+    }catch(e){ return; }
+  }
+  var want=!fmtIn[m.key];
+  if(!sel.isCollapsed){
+    applyFmtToSel(kind, want);
+    lockFmt(); syncToolbar(); queueNote();
+    try{ keepCaret(); }catch(e){}
+    return;
+  }
+  fmtIn[m.key]=want;         /* 只翻这一个开关，其它三项一个字都不碰 */
+  lockFmt(); syncToolbar(); queueNote();
+  try{ keepCaret(); }catch(e){}
+}
+function toggleDeco(which){
+  var body=$('#nBody'); if(!body) return;
+  var sel=window.getSelection(); if(!sel) return;
+  if(!sel.rangeCount || !sel.anchorNode || !body.contains(sel.anchorNode)){
+    /* 光标不在正文：先放到末尾再处理 */
+    try{
+      body.focus();
+      var r0=document.createRange(); r0.selectNodeContents(body); r0.collapse(false);
+      sel.removeAllRanges(); sel.addRange(r0);
+    }catch(e){ return; }
+  }
+  var cur=decoAt();
+  var want=!(which==='underline' ? cur.u : cur.s);
+
+  if(!sel.isCollapsed){
+    var r=sel.getRangeAt(0);
+    if(want){
+      /* 加：把选区内容统一包一层 span */
+      var sp=document.createElement('span');
+      sp.style.textDecoration=which;
+      try{ r.surroundContents(sp); }
+      catch(e){
+        var frag=r.extractContents();
+        sp.appendChild(frag);
+        r.insertNode(sp);
+      }
+    }else{
+      /* 取消：选区里凡是带这条线的元素都摘掉 */
+      var all=body.querySelectorAll('span,u,s,strike,font,b,strong,i,em');
+      var hit=false;
+      for(var i=0;i<all.length;i++){
+        var e=all[i];
+        if(r.intersectsNode(e) && decoList(e).indexOf(which)>=0){
+          splitStripDeco(e, which, r);   /* 只覆盖一部分时会拆开，只把选中那几个字去掉 */
+          hit=true;
+        }
+      }
+      if(!hit){
+        /* 线不是挂在内层，而是整段（p/h2）带的，那就改整段 */
+        var n0=sel.anchorNode, b0=(n0&&n0.nodeType===1?n0:(n0?n0.parentNode:null));
+        while(b0 && b0!==body && !/^(P|DIV|H2|H3|LI|BLOCKQUOTE)$/.test(b0.tagName)) b0=b0.parentNode;
+        if(b0 && b0!==body && decoStr(b0).indexOf(which)>=0) stripDeco(b0,which);
+      }
+    }
+    try{ sel.removeAllRanges(); sel.addRange(r); }catch(e){}
+  }else{
+    /* 光标状态：只切换"接下来输入的格式"，一个字的已有内容都不碰。
+       按钮立刻反映开关状态，所以不存在"点了没反应"。 */
+    if(which==='underline') fmtIn.u=!fmtIn.u;
+    else fmtIn.s=!fmtIn.s;
+    lockFmt();
+    syncToolbar();
+    queueNote();
+    try{ keepCaret(); }catch(e){}
+    return;
+  }
+  queueNote(); syncToolbar();
+  try{ keepCaret(); }catch(e){}
+}
 function syncToolbar(){
   if(S.view!=='note') return;
-  var st=function(c){ try{ return document.queryCommandState(c); }catch(e){ return false; } };
   $$('#nToolbar button[data-cmd]').forEach(function(b){
-    var on=false;
-    if(b.dataset.cmd==='bold') on=st('bold');
-    else if(b.dataset.cmd==='italic') on=st('italic');
-    else if(b.dataset.cmd==='insertUnorderedList') on=st('insertUnorderedList');
-    else if(b.dataset.cmd==='insertOrderedList') on=st('insertOrderedList');
+    var on=false, c=b.dataset.cmd;
+    if(FMTMAP[c]) on=!!fmtIn[FMTMAP[c].key];
+    else if(c==='insertUnorderedList') on=selInside(['UL']);
+    else if(c==='insertOrderedList') on=selInside(['OL']);
     b.classList.toggle('on',on);
   });
+  try{ paintColorBtn(); }catch(e){}
   var pop=$('#fmtPop');
   if(pop){ var cb=curBlock(); $$('button',pop).forEach(function(b){ b.classList.toggle('on', b.dataset.val===cb); }); }
 }
-document.addEventListener('selectionchange',function(){ if(S.view==='note') syncToolbar(); });
+/* 回车新建的空行会把上一行的粗体/删除线一起带过来，用户在新行打的字就莫名带格式。
+   光标一落到空行，就把它里面的行内标签拆掉，让新行从"干净"开始。 */
+/* 只在「按了回车」之后调用一次。
+   千万不能挂在 selectionchange 上：那里改 DOM 会把用户正在拖的选区直接打散。 */
+function cleanEmptyBlock(){
+  var body=$('#nBody');
+  if(!body) return;
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount) return;
+  if(!body.contains(sel.anchorNode)) return;
+  var el=sel.anchorNode;
+  if(el&&el.nodeType!==1) el=el.parentNode;
+  var blk=el;
+  while(blk && blk!==body && !/^(P|DIV|H2|H3|LI|BLOCKQUOTE)$/.test(blk.tagName)) blk=blk.parentNode;
+  if(!blk || blk===body) return;
+  if(blk.textContent.trim()) return;            // 有字的行不动它
+  /* 注意要带上 span：现在粗体/斜体/下划线都是用 <span style> 表示的，
+     只拆 b/i/u/s 会漏掉它们，新行照样带着上一行的格式。 */
+  var marks=blk.querySelectorAll('b,strong,i,em,u,s,strike,font,span');
+  if(!marks.length) return;
+  for(var i=0;i<marks.length;i++){
+    var k=marks[i];
+    if(!k.parentNode) continue;
+    while(k.firstChild) k.parentNode.insertBefore(k.firstChild,k);
+    k.parentNode.removeChild(k);
+  }
+  /* 拆完标签，把光标放回这一块里面，别让它掉到别处 */
+  try{
+    body.focus();
+    var r=document.createRange();
+    r.selectNodeContents(blk); r.collapse(false);
+    sel.removeAllRanges(); sel.addRange(r);
+  }catch(e){}
+}
+/* 回车后浏览器会新建一段并继承上一段的行内格式，这时候再清一次 */
+$('#nBody').addEventListener('keydown', function(e){
+  if(e.key!=='Enter' || e.shiftKey || e.ctrlKey || e.metaKey) return;
+  setTimeout(function(){ try{ cleanEmptyBlock(); }catch(e){} syncToolbar(); }, 0);
+});
+document.addEventListener('selectionchange',function(){
+  if(S.view!=='note') return;
+  /* 只刷新粗体/斜体（那两个还是跟着光标走的）。
+     下划线/删除线是纯开关，读 fmtIn，绝不跟着光标改——
+     一同步就会出这种事：光标还在老的那段带线文字里，开关被"掰"回亮起状态，
+     用户明明点了取消，打的字还是带线。 */
+  syncToolbar();
+});
+
+/* ---------- 颜色 / 列表 / 对齐 三个二级面板 ---------- */
+var NT_COLORS=['#2B2620','#C0392B','#D9822B','#B7950B','#3E8E5A','#2E7EB8','#7D5BB8','#8B8172'];
+function ntClose(){ var p=$('#ntPop'); if(p) p.remove(); var f=$('#fmtPop'); if(f) f.remove(); }
+function ntPanel(id, html){
+  if($('#'+id)){ ntClose(); return null; }
+  ntClose();
+  var el=document.createElement('div');
+  el.className='ntpop'; el.id=id||'ntPop';
+  el.innerHTML=html;
+  document.body.appendChild(el);
+  return el;
+}
+document.addEventListener('touchstart',function(e){
+  var p=$('#ntPop'); if(!p) return;
+  if(p.contains(e.target)||e.target.closest('#ntColor,#nList,#nAlign,#nAa')) return;
+  ntClose();
+},{passive:true});
+
+/* 颜色也是一个开关：选中什么颜色，接下来打的字就用什么颜色；
+   选「默认」= 接下来打的字不带颜色（跟随深浅色）。
+   已经打出来的字一律不动——想改就选中它们再点颜色。 */
+function hexToRgb(h){
+  h=String(h||'').replace('#','');
+  if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var n=parseInt(h,16);
+  if(isNaN(n)) return '';
+  return 'rgb('+((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255)+')';
+}
+function paintColorBtn(){
+  var btn=$('#nColor'); if(!btn) return;
+  var a=btn.querySelector('.col')||btn.querySelector('i');
+  if(a) a.style.color = fmtIn.color || '';
+  btn.classList.toggle('on', !!fmtIn.color);
+}
+function pickColor(c){
+  var body=$('#nBody');
+  if(!body) return;
+  var sel=window.getSelection();
+  if(!sel||!sel.rangeCount) return;
+  if(!sel.anchorNode||!body.contains(sel.anchorNode)){
+    try{
+      body.focus();
+      var r0=document.createRange(); r0.selectNodeContents(body); r0.collapse(false);
+      sel.removeAllRanges(); sel.addRange(r0);
+    }catch(e){ return; }
+  }
+  if(!sel.isCollapsed){
+    /* 选中了文字：这次是真的要改选中的那一段 */
+    var r=sel.getRangeAt(0);
+    if(c){
+      try{
+        document.execCommand('styleWithCSS',false,true);
+        document.execCommand('foreColor',false,c);
+      }catch(e){}
+    }else{
+      var els=body.querySelectorAll('span,font');
+      for(var i=0;i<els.length;i++){
+        var e=els[i];
+        if(!r.intersectsNode(e)) continue;
+        if(!((e.style&&e.style.color)||e.getAttribute('color'))) continue;
+        e.style.removeProperty('color');
+        e.removeAttribute('color');
+      }
+    }
+    try{ sel.removeAllRanges(); sel.addRange(r); }catch(e){}
+    queueNote(); syncToolbar();
+    return;
+  }
+  /* 光标状态：只换开关，一个字都不碰 */
+  fmtIn.color = c || null;
+  lockFmt(); paintColorBtn(); syncToolbar(); queueNote();
+  try{ keepCaret(); }catch(e){}
+}
+
+var btnColor=$('#nColor');
+if(btnColor) btnColor.addEventListener('mousedown',function(e){ e.preventDefault(); });
+if(btnColor) btnColor.addEventListener('click',function(e){
+  e.stopPropagation();
+  var L=isEN();
+  var h='<div class="ttl">'+(L?'Text colour':'文字颜色')+'</div><div class="row2">'+
+    /* 第一个是"默认"：不是某个固定色值，而是把颜色去掉、跟着主题走。
+       原来那一格写死成 #2B2620，在深色模式下几乎看不见，也没法恢复默认。 */
+    '<button class="sw sw-def" data-c="" title="'+(L?'Default':'默认颜色')+'">A</button>'+
+    NT_COLORS.slice(1).map(function(c){return '<button class="sw" data-c="'+c+'" style="background:'+c+'"></button>';}).join('')+
+    '</div>'+
+    '<div class="swhint">'+(L?'“A” = default text colour, follows light / dark mode':'“A” 是默认颜色，跟随深浅色自动变化')+'</div>';
+  var el=ntPanel('ntPop',h); if(!el) return;
+  $$('.sw',el).forEach(function(b){
+    b.addEventListener('mousedown',function(ev){ ev.preventDefault(); });
+    b.addEventListener('click',function(){ pickColor(b.dataset.c||null); ntClose(); });
+  });
+});
+
+var btnList=$('#nList');
+if(btnList) btnList.addEventListener('mousedown',function(e){ e.preventDefault(); });
+if(btnList) btnList.addEventListener('click',function(e){
+  e.stopPropagation();
+  var L=isEN();
+  var h='<div class="ttl">'+(L?'List':'列表')+'</div><div class="row2">'+
+    '<button class="opt" data-cmd="insertUnorderedList"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>'+(L?'Bullets':'圆点')+'</button>'+
+    '<button class="opt" data-cmd="insertOrderedList"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5.5h1v3M3.2 8.5h2.6M3.4 14.4c.2-.6.9-.8 1.3-.4.5.5.2 1.1-.3 1.6l-1.2 1.2h2"/></svg>'+(L?'Numbers':'数字')+'</button>'+
+    '</div>';
+  var el=ntPanel('ntPop',h); if(!el) return;
+  $$('.opt',el).forEach(function(b){
+    b.addEventListener('mousedown',function(ev){ ev.preventDefault(); });
+    b.addEventListener('click',function(){ exec(b.dataset.cmd); ntClose(); });
+  });
+});
+
+/* ---------- 插入图片 ----------
+   笔记存在 localStorage 里（一般上限 5MB），原图直接塞会立刻塞满。
+   所以统一压到长边 1200、JPEG 质量 0.78；还超 500KB 就再压一轮。 */
+function shrinkImg(file, cb){
+  if(!file || !/^image\//.test(file.type||'')){ cb(null,'type'); return; }
+  var url=null;
+  try{ url=URL.createObjectURL(file); }catch(e){ cb(null,'read'); return; }
+  var img=new Image();
+  img.onload=function(){
+    try{
+      var MAX=1200;
+      var s0=Math.min(1, MAX/Math.max(img.width,img.height));
+      var w=Math.max(1,Math.round(img.width*s0)), h=Math.max(1,Math.round(img.height*s0));
+      var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+      var cx=cv.getContext('2d');
+      cx.fillStyle='#fff'; cx.fillRect(0,0,w,h);          // PNG 透明底铺白，转 JPEG 才不会变黑
+      cx.drawImage(img,0,0,w,h);
+      var out=cv.toDataURL('image/jpeg',0.78);
+      if(out.length>520000){
+        var w2=Math.round(w*0.7), h2=Math.round(h*0.7);
+        cv.width=w2; cv.height=h2;
+        var cx2=cv.getContext('2d');
+        cx2.fillStyle='#fff'; cx2.fillRect(0,0,w2,h2);
+        cx2.drawImage(img,0,0,w2,h2);
+        out=cv.toDataURL('image/jpeg',0.7);
+      }
+      URL.revokeObjectURL(url);
+      cb(out);
+    }catch(e){ try{URL.revokeObjectURL(url);}catch(e2){} cb(null,'proc'); }
+  };
+  img.onerror=function(){ try{URL.revokeObjectURL(url);}catch(e){} cb(null,'read'); };
+  img.src=url;
+}
+function insertPic(dataUrl){
+  var body=$('#nBody'); if(!body) return;
+  body.focus();
+  var sel=window.getSelection();
+  var inBody = sel && sel.rangeCount && body.contains(sel.anchorNode);
+  if(inBody){
+    try{ document.execCommand('insertImage', false, dataUrl); return; }catch(e){}
+  }
+  var p=document.createElement('p');
+  var im=document.createElement('img');
+  im.src=dataUrl;
+  p.appendChild(im);
+  body.appendChild(p);
+}
+var clrBtn=$('#nClear');
+if(clrBtn) clrBtn.addEventListener('mousedown',function(e){ e.preventDefault(); });
+if(clrBtn) clrBtn.addEventListener('click',function(){ ntClose(); clearFmt(); });
+
+var imgBtn=$('#nImg'), imgInput=$('#nImgFile');
+if(imgBtn) imgBtn.addEventListener('mousedown',function(e){ e.preventDefault(); });
+if(imgBtn) imgBtn.addEventListener('click',function(){
+  ntClose();
+  /* 第一次点图片时说明一次：插图和读相册权限是两件事，这里一件都不申请。
+     说明一次就够，之后直接弹系统选择器。 */
+  var tipped=false;
+  try{ tipped=!!localStorage.getItem('planly.imgTip'); }catch(e){}
+  if(tipped){
+    if(imgInput) imgInput.click();
+    return;
+  }
+  var L=isEN();
+  var h='<div class="ttl">'+(L?'Add a picture':'插入图片')+'</div>'+
+    '<div class="tipbody">'+
+      (L
+        ? 'Pictures are picked from the system photo picker.<br><b>Daycat does not ask for photo or storage permission</b>, and cannot see any picture you did not pick. The one you pick is compressed and saved into this note, on this device only.'
+        : '图片从系统相册／文件管理里选。<br><b>本应用不申请相册或存储权限</b>，也读不到你没有选中的任何照片。你选中的那一张会被压缩后存进这条笔记，只保存在本机。')+
+    '</div>'+
+    '<div class="row2"><button class="opt" id="imgTipNo">'+(L?'Cancel':'取消')+'</button>'+
+    '<button class="opt on" id="imgTipGo">'+(L?'Choose picture':'去选图')+'</button></div>';
+  var el=ntPanel('ntPop',h);
+  if(!el){ if(imgInput) imgInput.click(); return; }
+  var no=$('#imgTipNo',el), go=$('#imgTipGo',el);
+  if(no) no.addEventListener('click',function(){ ntClose(); });
+  if(go) go.addEventListener('click',function(){
+    try{ localStorage.setItem('planly.imgTip','1'); }catch(e){}
+    ntClose();
+    if(imgInput) imgInput.click();
+  });
+});
+if(imgInput){
+  imgInput.addEventListener('change',function(){
+    var f=this.files&&this.files[0];
+    this.value='';
+    if(!f) return;
+    toast(isEN()?'Compressing…':'正在处理图片…');
+    shrinkImg(f, function(dataUrl, why){
+      if(!dataUrl){
+        toast(isEN()?'Could not read that image':'这张图读不出来，换一张试试');
+        return;
+      }
+      var used=0;
+      try{ used=(localStorage.getItem('planly.v1')||'').length; }catch(e){}
+      if(used + dataUrl.length > 4.2*1024*1024){
+        toast(isEN()
+          ? 'Not enough space — delete some pictures or export a backup first'
+          : '空间不够了，删掉一些图片、或者先导出备份再试');
+        return;
+      }
+      insertPic(dataUrl);
+      queueNote();
+      toast(isEN()?'Image added':'图片已插入');
+    });
+  });
+}
+
+var btnAlign=$('#nAlign');
+if(btnAlign) btnAlign.addEventListener('mousedown',function(e){ e.preventDefault(); });
+if(btnAlign) btnAlign.addEventListener('click',function(e){
+  e.stopPropagation();
+  var L=isEN();
+  var h='<div class="ttl">'+(L?'Alignment':'对齐方式')+'</div><div class="row2">'+
+    '<button class="opt" data-cmd="justifyLeft"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg>'+(L?'Left':'左')+'</button>'+
+    '<button class="opt" data-cmd="justifyCenter"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M4 18h16"/></svg>'+(L?'Centre':'中')+'</button>'+
+    '<button class="opt" data-cmd="justifyRight"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M4 18h16"/></svg>'+(L?'Right':'右')+'</button>'+
+    '</div>';
+  var el=ntPanel('ntPop',h); if(!el) return;
+  $$('.opt',el).forEach(function(b){
+    b.addEventListener('mousedown',function(ev){ ev.preventDefault(); });
+    b.addEventListener('click',function(){ exec(b.dataset.cmd); ntClose(); });
+  });
+});
 
 /* попап стилей — как лист «Aa» в Заметках */
 function closeFmt(){ var p=$('#fmtPop'); if(p) p.remove(); }
@@ -5743,12 +6824,19 @@ $('#nAa').addEventListener('click',function(e){
   if($('#fmtPop')){ closeFmt(); return; }
   var pop=document.createElement('div');
   pop.className='fmtpop'; pop.id='fmtPop';
-  pop.innerHTML=[['H2','s2',tr('Заголовок')],['H3','s3',tr('Подзаголовок')],['P','sp',tr('Текст')]]
-    .map(function(x){ return '<button data-val="'+x[0]+'"><span class="'+x[1]+'">'+esc(x[2])+'</span><span class="tick">✓</span></button>'; }).join('');
+  pop.innerHTML=[['H1','s1',isEN()?'Title':'大标题'],['H2','s2',isEN()?'Heading':'标题'],
+                 ['H3','s3',isEN()?'Subheading':'小标题'],['P','sp',isEN()?'Body':'正文'],
+                 ['BLOCKQUOTE','s4',isEN()?'Quote':'引用']]
+    .map(function(x){ return '<button data-val="'+x[0]+'"><span class="'+x[1]+'">'+esc(x[2])+'</span><span class="tick">✓</span></button>'; }).join('')+
+    '<button data-hr="1"><span class="s4">'+(isEN()?'Divider':'分割线')+'</span><span class="tick">＋</span></button>';
   document.body.appendChild(pop);
   $$('button',pop).forEach(function(b){
     b.addEventListener('mousedown',function(ev){ ev.preventDefault(); });
-    b.addEventListener('click',function(){ exec('formatBlock', b.dataset.val); closeFmt(); });
+    b.addEventListener('click',function(){
+      if(b.dataset.hr){ exec('insertHorizontalRule'); }
+      else{ exec('formatBlock', b.dataset.val); }
+      closeFmt();
+    });
   });
   syncToolbar();
 });
@@ -6336,6 +7424,19 @@ function closeSheet(){
   if(sheetEl){sheetEl.remove();sheetEl=null;}
   if(bdEl){bdEl.remove();bdEl=null;}
 }
+/* ---------- 安卓返回键 / 全面屏侧滑返回 ----------
+   返回 '1' = 这一层已经退掉了（关了弹窗 / 退回上一层）
+   返回 '0' = 没东西可退，交给系统去决定（App 会提示再按一次退出）
+   没有这段的话，单页应用里 canGoBack() 永远是 false，一按就直接退出。 */
+window.__onBack=function(){
+  try{
+    if(document.querySelector('.langpick')) return '0';   // 首次语言选择：不拦，允许直接退
+    if(sheetEl){ closeSheet(); return '1'; }               // 弹窗（设置/编辑器/帮助……）
+    if(S.view==='note'){ setView('notes'); return '1'; }   // 笔记正文 → 回笔记列表
+    if(S.view && S.view!=='today'){ setView('today'); return '1'; }  // 其他标签页 → 回今天
+    return '0';
+  }catch(e){ return '0'; }
+};
 
 /* ---------- editor ---------- */
 function openEditor(task,pre){
@@ -6474,6 +7575,9 @@ function openEditor(task,pre){
     $('#eRepBox',sh).hidden=false;
     var kind=E.period?E.period
       :(E.dailyDays==null?(E.rep?(E.rep.kind==='week'?'week':'daily'):'none'):'daily');
+    /* 按钮的 data-r 用的是 daily，而点「每天」时 E.period 会存成 day，
+       不归一化的话，选中「每天」时按钮永远拿不到 on 状态 */
+    if(kind==='day') kind='daily';
     $('#eRepHint',sh).textContent=UIx('eRepeat');
     $$('#eRep button',sh).forEach(function(b){b.classList.toggle('on',b.dataset.r===kind);});
     $('#eDays',sh).hidden=(kind!=='week');
@@ -8142,6 +9246,8 @@ var HELP=[
  '课程不是任务，是背景。导入后它会直接画在日程页的时间轴上，和任务同一条线：\n课程块：虚线描边 + 浅底 + 左侧细色条，不能打勾\n任务块：实底 + 左侧优先级色条，能打勾\n\n课程不占精力、不进任务页、不影响完成率。'],
 ['怎么导入课表？',
  '设置 → 课表 → 导入 → 选 Excel 文件。\n支持 .xlsx / .xls / .csv，教务系统导出的两种都认：网格课表（星期在表头、纵向是节次）和明细表（一行一门课）。文件里有多张表格时，会自动挑能读出课的那张。\n\n课表里带了作息时间会问你要不要一起更新节次；带了开学日期会问你要不要设成第一周。\n导入前会先列一遍识别结果，认不出的行会单独标出来，不会静默丢掉。'],
+['能按周看整个学期的课表吗？',
+ '能。日程页顶上那个网格图标，点一下就是整学期的课表，用上下箭头、或者左右滑动都能切周。\n\n每一格只显示那一周真的有的课：只上 1-8 周的课，翻到第 9 周就自动消失，不用自己记。\n点任意一节可以看课名、教室、老师和上课周次。\n\n今天那一列会标出来；翻到别的周时，右上角会出现「本周」，点一下直接跳回来。'],
 ['课表导不进去怎么办？',
  '先看文件对不对：教务系统里「学生个人课表」导出的 Excel 一般都能认 —— 网格样式的（星期在表头、纵向是节次）和一行一门课的明细表都支持，一个格子里混着课名周次地点老师、一格塞好几门课、文字被切到下一行，也都能拼回来。\n\n如果一门课都没读出来，导入页面下面会出现「让 AI 帮你转一下」：\n① 点「复制这段话」\n② 连同课表文件或截图，一起发给豆包、元宝、DeepSeek 之类的 AI\n③ 把它整理好的内容粘回那一栏，点「解析并预览」\n\n不用自己改 Excel。再不行还有「手动粘贴」，一行一门课贴进去就行：课程名|星期|节次|周次|地点|教师。'],
 ['桌面小组件的课表，和 App 里的一样吗？',
@@ -8268,6 +9374,8 @@ var HELP_EN=[
 ['How do classes get onto the timeline?',
  'Classes are not tasks, they are background. After import they are drawn on the day timeline alongside tasks:\nclass block — dashed border, pale fill, thin colour bar, cannot be ticked\ntask block — solid fill, priority bar, can be ticked\n\nClasses cost no focus, do not appear in Tasks and do not affect the completion rate.'],
 ['How do I import my schedule?',
+['Can I see the whole semester, week by week?',
+ 'Yes. Tap the grid icon at the top of the Day page \u2014 the whole semester on one screen. Switch weeks with the arrows or by swiping left or right.\n\nEach week only shows the classes that actually run then: a course taught in weeks 1-8 disappears from week 9 onwards.\nTap any block to see the name, room, teacher and week range.\n\nToday\u2019s column is highlighted; when you are looking at another week, a \u201cThis week\u201d button appears in the corner.'],
  'Settings → Class schedule → Import → choose the Excel file.\n.xlsx / .xls / .csv are supported; both grid timetables (weekdays across the top, periods down the side) and class-detail sheets (one row per class) work. When the file has several sheets, the one that yields classes is picked automatically.\n\nIf the file carries its own period times or term start date, you are asked whether to apply them.\nYou will see a preview before importing; rows it cannot read are listed, never silently dropped.'],
 ['The timetable will not import - what do I do?',
  'First check the file itself: the student timetable exported from most school systems is fine - both the grid layout (weekdays across the top, periods down the side) and the one-row-per-class layout. A cell that mixes name, weeks, room and teacher, a cell holding several classes, even text that got pushed onto the next row, all get stitched back together.\n\nIf not a single class is read, an extra block appears at the bottom of the import screen.\n(1) Tap "Copy this text".\n(2) Send it together with your timetable - file or screenshot - to any AI chat: Doubao, Yuanbao, DeepSeek.\n(3) Paste the result into the box and tap "Parse & preview".\n\nYou never have to edit the spreadsheet. "Paste it instead" still works too - one class per line: name|weekday|period|weeks|room|teacher.'],
@@ -8937,7 +10045,11 @@ function openSettings(){
         '<button class="tb r" id="sUnload">'+tr('Открыть')+'</button></div></div>'+
       '<div class="hint">'+UIx('secData')+'</div>'+
       '<div class="card">'+
-        '<div class="row"><span class="lbl">'+UIx('rowExport')+'</span><button class="tb r" id="sExpFile">'+UIx('btnExport')+'</button></div>'+
+        '<div class="row"><span class="lbl">'+(window.AndroidBridge?UIx('rowExport'):(isEN()?'Export backup (save to Files)':'导出备份（存到「文件」）'))+'</span><button class="tb r" id="sExpFile">'+UIx('btnExport')+'</button></div>'+
+        '<div class="row"><span class="lbl">'+(isEN()?'Add to Calendar':'导出到系统日历')+'</span><button class="tb r" id="sExpICS">'+(isEN()?'Export':'导出')+'</button></div>'+
+        '<div class="hint" style="padding:0 2px 6px">'+(isEN()
+          ? 'iPhone web version cannot ring in the background. Export, open the file, import into Calendar — the system will then remind you on time. Re-export after you change tasks.'
+          : 'iPhone 网页版没有后台提醒。导出后点开文件、导入「日历」，之后由系统准时叫你。改了任务要重新导一次。')+'</div>'+
         '<div class="row"><span class="lbl">'+UIx('rowRestore')+'</span><button class="tb r" id="sImpFile">'+UIx('btnChoose')+'</button></div>'+
         '<input type="file" id="sImpFileInput" accept=".json,application/json,text/plain" style="display:none">'+
         '<div class="row" id="bkAutoLine" style="cursor:pointer">'+
@@ -9084,12 +10196,167 @@ function openSettings(){
       navigator.clipboard.writeText(txt).then(function(){toast(T('已复制完整备份','Full backup copied'));},function(){toast(T('复制失败','Copy failed'));});
     else toast(T('复制失败','Copy failed'));
   });
+  /* ---------- 导出 .ics 到系统日历（iPhone 上唯一能"到点响"的办法） ---------- */
+  function _p2(n){ return String(n).padStart(2,'0'); }
+  function _icsEsc(v){
+    return String(v==null?'':v).replace(/\\/g,'\\\\').replace(/;/g,'\\;')
+      .replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  }
+  function _icsDt(d){
+    return d.getFullYear()+_p2(d.getMonth()+1)+_p2(d.getDate())+'T'+_p2(d.getHours())+_p2(d.getMinutes())+'00';
+  }
+  function _icsStampUtc(d){
+    return d.getUTCFullYear()+_p2(d.getUTCMonth()+1)+_p2(d.getUTCDate())+'T'+
+      _p2(d.getUTCHours())+_p2(d.getUTCMinutes())+_p2(d.getUTCSeconds())+'Z';
+  }
+  /* ICS 规范要求每行不超过 75 字节，超了要折行（续行以空格开头），按 UTF-8 字节算 */
+  function _icsFold(line){
+    var out='', cur='', bytes=0;
+    for(var i=0;i<line.length;i++){
+      var ch=line.charAt(i), b=2; // 保守按 2 字节估 ASCII 之外
+      try{ b=new TextEncoder().encode(ch).length; }catch(e){ b=1; }
+      if(bytes+b>73){ out+=cur+'\r\n '; cur=''; bytes=0; }
+      cur+=ch; bytes+=b;
+    }
+    return out+cur;
+  }
+  function _icsEvent(o){
+    var L=['BEGIN:VEVENT','UID:'+o.uid,'DTSTAMP:'+_icsStampUtc(new Date())];
+    L.push('DTSTART:'+o.start);
+    if(o.end) L.push('DTEND:'+o.end);
+    L.push('SUMMARY:'+_icsEsc(o.summary));
+    if(o.desc) L.push('DESCRIPTION:'+_icsEsc(o.desc));
+    if(o.rrule) L.push('RRULE:'+o.rrule);
+    (o.alarms||[]).forEach(function(m){
+      L.push('BEGIN:VALARM');
+      L.push('TRIGGER:'+(m>0?('-PT'+m+'M'):'PT0S'));
+      L.push('ACTION:DISPLAY');
+      L.push('DESCRIPTION:'+_icsEsc(o.summary));
+      L.push('END:VALARM');
+    });
+    L.push('END:VEVENT');
+    return L;
+  }
+  function _startAt(dateStr, minutes){
+    var d=fromISO(dateStr);
+    d.setMinutes(d.getMinutes()+(minutes||0));
+    return d;
+  }
+  function _nextMatchDate(t, today){
+    for(var i=0;i<14;i++){
+      var iso=addDays(today,i);
+      var wd=(fromISO(iso).getDay()+6)%7;
+      if(t.period==='week'){
+        if((t.periodDays||[]).indexOf(wd)>=0) return iso;
+        continue;
+      }
+      return iso; // 每天 / 每月 / dailyDays 都从今天起
+    }
+    return today;
+  }
+  function buildICS(){
+    var WDE=['MO','TU','WE','TH','FR','SA','SU'];
+    var today=todayISO();
+    var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Schedule//NONSGML v1//CN',
+           'CALSCALE:GREGORIAN','METHOD:PUBLISH',
+           'X-WR-CALNAME:'+_icsEsc(isEN()?'Schedule':'日程')];
+    var n=0;
+
+    function descOf(t){
+      var p=[];
+      if(t.note) p.push(t.note);
+      (t.subs||[]).forEach(function(x){ if(x&&x.title) p.push((x.done?'[x] ':'[ ] ')+x.title); });
+      return p.join('\n');
+    }
+
+    (S.tasks||[]).forEach(function(t){
+      if(n>=400) return;
+      if(!t||!t.title||t.done||t.start==null) return;
+
+      var rr=null, base=null;
+
+      if(t.period||t.dailyDays){
+        // 周期任务
+        if(t.period==='week' && (t.periodDays||[]).length){
+          rr='FREQ=WEEKLY;BYDAY='+t.periodDays.slice().sort(function(a,b){return a-b;})
+              .map(function(i){ return WDE[i]||'MO'; }).join(',');
+        }else if(t.period==='month'){
+          rr='FREQ=MONTHLY';
+        }else{
+          rr='FREQ=DAILY';
+        }
+        base=_nextMatchDate(t,today);
+      }else{
+        // 一次性任务：只要今天及以后的
+        if(String(t.date||'')<today) return;
+        base=t.date;
+      }
+      if(!base) return;
+
+      var s0=_startAt(base,t.start), e0=new Date(s0.getTime()+(t.dur||60)*60000);
+      L=L.concat(_icsEvent({
+        uid:(t.id||('t'+n))+'@schedule', start:_icsDt(s0), end:_icsDt(e0),
+        summary:t.title, desc:descOf(t), rrule:rr, alarms:remindsOf(t)
+      }));
+      n++;
+    });
+
+    // 老的 series 模型（如果有残留）
+    (S.series||[]).forEach(function(sr){
+      if(n>=400) return;
+      if(!sr||!sr.title||sr.start==null) return;
+      var rr = (sr.kind==='week' && (sr.days||[]).length)
+        ? 'FREQ=WEEKLY;BYDAY='+sr.days.slice().sort(function(a,b){return a-b;})
+            .map(function(i){ return WDE[i]||'MO'; }).join(',')
+        : 'FREQ=DAILY';
+      var base=sr.from&&sr.from>today?sr.from:today;
+      var s0=_startAt(base,sr.start), e0=new Date(s0.getTime()+(sr.dur||60)*60000);
+      L=L.concat(_icsEvent({
+        uid:(sr.id||('s'+n))+'@schedule', start:_icsDt(s0), end:_icsDt(e0),
+        summary:sr.title, desc:sr.note||'', rrule:rr, alarms:[]
+      }));
+      n++;
+    });
+
+    L.push('END:VCALENDAR');
+    return L.map(_icsFold).join('\r\n')+'\r\n';
+  }
+
+  var icsBtn=$('#sExpICS',sh);
+  if(icsBtn) icsBtn.addEventListener('click',function(){
+    try{
+      var txt=buildICS();
+      if(txt.indexOf('BEGIN:VEVENT')<0){
+        toast(T('当前没有可导出的任务','Nothing to export right now'));
+        return;
+      }
+      var blob=new Blob([txt],{type:'text/calendar;charset=utf-8'});
+      var url=URL.createObjectURL(blob), aEl=document.createElement('a');
+      aEl.href=url; aEl.download='Schedule.ics'; aEl.style.display='none';
+      document.body.appendChild(aEl); aEl.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); if(aEl.parentNode) aEl.parentNode.removeChild(aEl); },2000);
+      toast(T('已导出，点开文件就能加入日历','Exported — open the file to add to Calendar'));
+    }catch(e){ toast(T('导出失败','Export failed')); }
+  });
+
   var fbtn=$('#sExpFile',sh);
   if(fbtn) fbtn.addEventListener('click',function(){
     var payload=exportPayload();
     if(window.AndroidBridge&&AndroidBridge.shareBackup){
       try{ AndroidBridge.shareBackup(payload); return; }catch(e){}
     }
+    /* 网页 / iPhone：直接存成文件，落到「文件」App 里，可再传 iCloud 或微信 */
+    try{
+      var d0=new Date(), pad=function(n){return String(n).padStart(2,'0')};
+      var nm='Schedule-backup-'+d0.getFullYear()+pad(d0.getMonth()+1)+pad(d0.getDate())+'.json';
+      var blob=new Blob([payload],{type:'application/json;charset=utf-8'});
+      var url=URL.createObjectURL(blob), aEl=document.createElement('a');
+      aEl.href=url; aEl.download=nm; aEl.style.display='none';
+      document.body.appendChild(aEl); aEl.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); if(aEl.parentNode) aEl.parentNode.removeChild(aEl); },2000);
+      toast(T('备份已下载，可在「文件」里找到','Backup downloaded'));
+      return;
+    }catch(e){}
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(payload).then(function(){toast(T('已复制完整备份','Full backup copied'));},function(){toast(T('复制失败','Copy failed'));});
   });
@@ -9670,8 +10937,185 @@ function setMode(m){
   S.settings.mode=m; save();
   $('#tlwrap').hidden=(m!=='scale');
   $('#daylist').hidden=(m!=='list');
+  $('#gridwrap').hidden=(m!=='grid');
+  document.body.classList.toggle('grid-mode', m==='grid');
   $$('#modeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});
   if(m==='scale'){ setTimeout(applyTlTop,60); }   // 切回时间轴：还记得上次停在哪就停在哪
+  if(m==='grid'){ renderGrid(); }
+  try{ renderHead(); }catch(e){}   // 顶部标题在课表里显示周次、在别的模式显示日期，切换时要立刻换过来
+}
+
+/* ================= 课表纵览 =================
+   按教学周把整学期铺成一张网格：左侧节次、七列星期、课程块跨节显示。
+   数据直接用 S.courses（含 weeks 周次数组），不经过逐日的 coursesOn，
+   这样切到任意一周都能立刻画出来。 */
+var GRID_WEEK=0;   // 0 = 还没选过，默认落在当前周
+function gridMaxWeek(){
+  var m=1;
+  (S.courses||[]).forEach(function(c){
+    (c.weeks||[]).forEach(function(w){ if(w>m) m=w; });
+  });
+  var cur=termWeekOf(todayISO()); if(cur>m) m=cur;
+  return Math.max(m,20);            // 没写周次的课按每週算，至少铺满 20 周
+}
+function gridMaxPeriod(){
+  var m=1;
+  (S.courses||[]).forEach(function(c){ if(c.j2>m) m=c.j2; if(c.j1>m) m=c.j1; });
+  return Math.max(m,5);
+}
+function dateOfWeek(wk,wd){
+  var st=S.settings.termStart;
+  if(!st) return todayISO();
+  return addDays(st,(wk-1)*7+wd);
+}
+/* 切上下周：按钮、左右滑动、键盘方向键都走这里 */
+function gridShift(dir){
+  var maxW=gridMaxWeek();
+  var n=GRID_WEEK+dir;
+  if(n<1||n>maxW) return;
+  GRID_WEEK=n;
+  renderGrid(dir);
+  var gs=$('#gscroll'); if(gs) gs.scrollTop=0;
+}
+/* 切周 = 轨道横向平移一格。
+   下一周：轨道排成 [旧的][新的]，从 0 平移到 -100%
+   上一周：轨道排成 [新的][旧的]，从 -100% 平移到 0
+   平移过程中两格并排露出来，就是"左半 + 右半"的中间态。 */
+var __gSliding=false;
+function gridSlide(newEl, dir){
+  var track=$('#gtrack'); if(!track) return;
+  var oldEl=null;
+  var kids=track.querySelectorAll('.gg');
+  for(var i=0;i<kids.length;i++){ if(kids[i]!==newEl) { if(oldEl) kids[i].parentNode.removeChild(kids[i]); else oldEl=kids[i]; } }
+
+  track.style.transition='none';
+  if(!oldEl){
+    track.appendChild(newEl);
+    track.style.transform='translateX(0)';
+    return;
+  }
+  if(dir>0){ track.appendChild(newEl);      track.style.transform='translateX(0)'; }
+  else     { track.insertBefore(newEl, oldEl); track.style.transform='translateX(-100%)'; }
+  void track.offsetWidth;                   // 强制重排，连续切周时动画才会重播
+
+  track.style.transition='transform .30s cubic-bezier(.25,.8,.3,1)';
+  track.style.transform=(dir>0)?'translateX(-100%)':'translateX(0)';
+
+  __gSliding=true;
+  var done=false;
+  function fin(){
+    if(done) return; done=true;
+    track.style.transition='none';
+    if(oldEl&&oldEl.parentNode) oldEl.parentNode.removeChild(oldEl);
+    track.style.transform='translateX(0)';
+    __gSliding=false;
+  }
+  newEl.addEventListener('transitionend', fin);
+  setTimeout(fin, 420);                     // 兜底，transitionend 偶尔不触发
+}
+function bindGridCards(root){
+  $$('.gc.has',root).forEach(function(el){
+    el.addEventListener('click',function(){
+      var c=courseById(el.dataset.cid); if(!c) return;
+      openCourseOf(c.id,dateOfWeek(GRID_WEEK,c.wd),c.j1);
+    });
+  });
+}
+function renderGrid(animDir){
+  var box=$('#gridwrap'); if(!box||box.hidden) return;
+  if(__gSliding) return;                    // 平移进行中不重绘，免得把轨道打断
+  var track=$('#gtrack'), title=$('#gwTitle');
+  if(!track) return;
+  var host=track.querySelector('.gg');
+  if(!host){ host=document.createElement('div'); host.className='gg'; track.appendChild(host); }
+
+  var hasData=(S.courses&&S.courses.length)?true:false;
+  var maxW=gridMaxWeek();
+  if(!GRID_WEEK) GRID_WEEK=Math.min(maxW,Math.max(1,termWeekOf(todayISO())));
+  if(GRID_WEEK<1) GRID_WEEK=1;
+  if(GRID_WEEK>maxW) GRID_WEEK=maxW;
+
+  var curWk=termWeekOf(todayISO());
+  title.innerHTML=(isEN()?'Week ':'第 ')+GRID_WEEK+(isEN()?'':' 周')+
+    (GRID_WEEK===curWk?(isEN()?'<em>this week</em>':'<em>本周</em>'):'');
+  $('#gwPrev').disabled=(GRID_WEEK<=1);
+  $('#gwNext').disabled=(GRID_WEEK>=maxW);
+  var gtoday=$('#gwToday');
+  if(gtoday){ gtoday.hidden=(GRID_WEEK===curWk); gtoday.textContent=(isEN()?'This week':'本周'); }
+  try{ renderHead(); }catch(e){}
+
+  if(!hasData){
+    host.style.display='block';
+    host.innerHTML='<div class="gempty">'+(isEN()
+      ? 'No timetable yet.<br>Import it from Settings → Class schedule,<br>then all weeks show up here.'
+      : '还没有课表。<br>在「设置 → 课表」里导入一次，<br>之后这里就能看每一周了。')+
+      '<br><button id="gImp">'+(isEN()?'Import':'去导入')+'</button></div>';
+    $('#gImp').addEventListener('click',function(){ openSettings(); });
+    return;
+  }
+  host.style.display='';
+
+  var maxJ=gridMaxPeriod();
+  var WDC=['一','二','三','四','五','六','日'];
+  var WDE=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var wdNames=isEN()?WDE:WDC;
+  var todayWd=(fromISO(todayISO()).getDay()+6)%7;
+
+  // 这一周有哪些课
+  var list=(S.courses||[]).filter(function(c){
+    if(!c.weeks||!c.weeks.length) return true;          // 没写周次 = 每周都上
+    return c.weeks.indexOf(GRID_WEEK)>=0;
+  });
+
+  // 同一格有多门课（冲突）时记个数，卡片上加角标
+  var cellCnt={};
+  list.forEach(function(c){
+    for(var j=c.j1;j<=c.j2;j++){ var k=c.wd+'_'+j; cellCnt[k]=(cellCnt[k]||0)+1; }
+  });
+
+  var h='';
+  // 表头：星期 + 这一周对应的日期
+  h+='<div class="gh" style="grid-row:1;grid-column:1"></div>';
+  for(var wd=0;wd<7;wd++){
+    var dObj=fromISO(dateOfWeek(GRID_WEEK,wd));
+    var dNum=dObj.getDate();
+    var dTxt=(dNum===1)?((dObj.getMonth()+1)+'/1'):String(dNum);   // 跨月那格写成 12/1，免得看成 1 号
+    h+='<div class="gh'+(wd===todayWd&&GRID_WEEK===curWk?' today':'')+'" style="grid-row:1;grid-column:'+(wd+2)+'">'+
+       '<span>'+wdNames[wd]+'</span><em>'+dTxt+'</em></div>';
+  }
+  // 节次行 + 空格（节次号 + 上课时间 + 下课时间）
+  for(var j=1;j<=maxJ;j++){
+    var p=periodOf(j);
+    h+='<div class="gj" style="grid-row:'+(j+1)+';grid-column:1"><b>'+j+'</b>'+
+       (p&&p.s!=null?'<span>'+hhmm(p.s)+'</span>':'')+
+       (p&&p.e!=null?'<span>'+hhmm(p.e)+'</span>':'')+'</div>';
+    for(var w2=0;w2<7;w2++){
+      h+='<div class="gc" style="grid-row:'+(j+1)+';grid-column:'+(w2+2)+'"></div>';
+    }
+  }
+  // 课程块：跨 j1..j2 行
+  list.forEach(function(c){
+    var span=c.j2-c.j1+1;
+    var extra='';
+    if(span>0){
+      var k0=c.wd+'_'+c.j1;
+      if((cellCnt[k0]||0)>1) extra='<span class="more">+'+(cellCnt[k0]-1)+'</span>';
+    }
+    h+='<div class="gc has" data-cid="'+c.id+'" style="grid-row:'+(c.j1+1)+' / '+(c.j2+2)+
+       ';grid-column:'+(c.wd+2)+';background:'+c.color+'">'+
+       '<div class="n">'+esc(c.name)+'</div>'+
+       (c.place?'<div class="p">'+esc(c.place)+'</div>':'')+extra+'</div>';
+  });
+  if(animDir){
+    var newEl=document.createElement('div');
+    newEl.className='gg';
+    newEl.innerHTML=h;
+    bindGridCards(newEl);
+    gridSlide(newEl, animDir);
+  }else{
+    host.innerHTML=h;
+    bindGridCards(host);
+  }
 }
 function goDay(d){ S.date=d; ensureOccurrences(d); render(); }
 /* 时间轴滚动位置按日期记着：上次停在哪儿，下次进来还停在那儿，不自动跳 */
@@ -9727,6 +11171,16 @@ $$('.tab').forEach(function(b){b.addEventListener('click',function(){setView(b.d
 $('#modeSeg').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(b) setMode(b.dataset.m);
 });
+$('#gwPrev').addEventListener('click',function(){ gridShift(-1); });
+$('#gwNext').addEventListener('click',function(){ gridShift(1); });
+$('#gwToday').addEventListener('click',function(){
+  var cur=Math.max(1,termWeekOf(todayISO()));
+  var d=cur-GRID_WEEK;
+  if(!d) return;
+  GRID_WEEK=cur;
+  renderGrid(d>0?1:-1);
+  var gs=$('#gscroll'); if(gs) gs.scrollTop=0;
+});
 $('#strip').addEventListener('click',function(e){
   var c=e.target.closest('.dcell'); if(c) goDay(c.dataset.d);
 });
@@ -9752,18 +11206,27 @@ $('#fab').addEventListener('click',function(){
   }
 });
 
-/* ---------- swipe between days ---------- */
-(function(){
-  var wrap=$('#tlwrap'), x0=0,y0=0,on=false;
-  wrap.addEventListener('touchstart',function(e){
+/* ---------- 左右滑动切日期 / 切周 ----------
+   三个视图共用一套手势判断：横向位移要够大，而且明显大于纵向，
+   免得和上下滚动打架。 */
+function bindSwipe(el, fn){
+  if(!el) return;
+  var x0=0,y0=0,on=false;
+  el.addEventListener('touchstart',function(e){
     if(e.touches.length!==1||document.body.classList.contains('nosel')){on=false;return;}
     on=true;x0=e.touches[0].clientX;y0=e.touches[0].clientY;
   },{passive:true});
-  wrap.addEventListener('touchend',function(e){
+  el.addEventListener('touchend',function(e){
     if(!on)return;on=false;
     var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-    if(Math.abs(dx)>62&&Math.abs(dx)>Math.abs(dy)*2){ goDay(addDays(S.date,dx<0?1:-1)); }
+    if(Math.abs(dx)>62&&Math.abs(dx)>Math.abs(dy)*2){ fn(dx<0?1:-1); }
   },{passive:true});
+}
+(function(){
+  function daySlide(dir){ goDay(addDays(S.date,dir)); }
+  bindSwipe($('#tlwrap'),  daySlide);   // 时间轴
+  bindSwipe($('#daylist'), daySlide);   // 列表模式
+  bindSwipe($('#gscroll'), function(dir){ gridShift(dir); });   // 课表：切周
 })();
 
 /* ---------- keyboard (desktop) ---------- */
@@ -9771,6 +11234,10 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){closeSheet();return;}
   var tag=(e.target.tagName||'').toLowerCase();
   if(tag==='input'||tag==='textarea'||sheetEl)return;
+  if(S.settings.mode==='grid'&&S.view==='day'){
+    if(e.key==='ArrowLeft'){gridShift(-1);return;}
+    if(e.key==='ArrowRight'){gridShift(1);return;}
+  }
   if(e.key==='ArrowLeft'){goDay(addDays(S.date,-1));}
   else if(e.key==='ArrowRight'){goDay(addDays(S.date,1));}
   else if(e.key==='t'||e.key=="е"){goDay(todayISO());applyTlTop();}
@@ -9827,6 +11294,24 @@ function onAppFocus(){
   else refreshNowLine();          // 平时只挪一下“现在”那条线，不重绘整页
 }
 window.addEventListener('focus',onAppFocus);
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden) onAppFocus();
+});
+/* 原生侧 onResume 会调这个。
+   Android WebView 在后台会把 JS 定时器冻住，切回前台时 focus / visibilitychange
+   事件也经常不触发，结果"现在"那条红线一直停在切走前的位置，
+   必须切一下其它模块、让页面重画才恢复。这里给它一个明确的入口。 */
+window.__onShow=function(){
+  try{ onAppFocus(); }catch(e){}
+  try{
+    if(S.view==='day'&&S.settings.mode==='scale'){
+      /* 日期跨天了就整页重画，否则只把红线挪到该在的位置 */
+      if(S.date!==todayISO()){ __focusDay=todayISO(); render(); }
+      else renderTimeline();
+    }
+  }catch(e){}
+  try{ refreshNowLine(); }catch(e){}
+};
 
 /* ---------- первый запуск ---------- */
 function seed(){
@@ -9951,6 +11436,9 @@ setInterval(updAuto, 2*3600*1000);
 })();
 checkReminders();
 setInterval(checkReminders,30000);
+/* 时间轴上的「现在」红线：以前只在切回前台时才更新，停在这一页就不动，
+   看上去和手机状态栏的时间对不上。现在每 20 秒跟一次。 */
+setInterval(function(){ try{ refreshNowLine(); }catch(e){} }, 10000);
 setMode(S.settings.mode);
 if(sync.code) syncNow(false);
 setInterval(function(){ if(sync.code&&!document.hidden) syncNow(false); },120000);
@@ -9966,13 +11454,87 @@ window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').addEventLis
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 })();
 </script>
-<script src="xlsx.full.min.js"></script>
+<script src="xlsx.full.min.js" defer></script>
 <script>
+/* ---------- PWA：注册离线缓存 ---------- */
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   });
 }
+
+/* ---------- iOS：引导「添加到主屏幕」 ----------
+ * 目的不只是图标好看：iPhone 上 Safari 标签页的数据，
+ * 连续 7 天没打开会被系统当成"没用过的网站"清掉。
+ * 只有添加到主屏幕，数据才长期保留。
+ */
+(function(){
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!isIOS) return;
+  var standalone=window.navigator.standalone===true||
+    (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+  if(standalone) return;
+
+  var isWeChat=/MicroMessenger/i.test(ua);
+  var isOtherApp=/QQ\/|Weibo|AlipayClient|DingTalk/i.test(ua);
+  var KEY='schedule.iosTipAt';
+  try{
+    var last=+(localStorage.getItem(KEY)||0);
+    if(last && Date.now()-last < 5*864e5) return;   // 点过「稍后」就 5 天内不再烦
+  }catch(e){}
+
+  function build(){
+    if(document.getElementById('iosTip')) return;
+    var wrap=document.createElement('div');
+    wrap.id='iosTip';
+    wrap.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9998;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));'+
+      'font:15px/1.55 -apple-system,BlinkMacSystemFont,system-ui,"PingFang SC",sans-serif;'+
+      'animation:iostip-in .32s cubic-bezier(.2,.8,.3,1)';
+
+    var card=document.createElement('div');
+    card.style.cssText='background:#FDFBF6;color:#2B2620;border-radius:18px;padding:16px 18px 14px;'+
+      'box-shadow:0 18px 44px -20px rgba(60,50,35,.55),0 0 0 1px rgba(120,106,80,.14)';
+
+    var title = isWeChat ? '先在浏览器里打开'
+              : isOtherApp ? '先在 Safari 里打开'
+              : '装到主屏幕上用';
+    var body, step;
+
+    if(isWeChat||isOtherApp){
+      body='这里是应用内的浏览器，不能添加到主屏幕。点右上角「···」，选「在浏览器打开」，就能正常用。';
+      step='右上角 ··· → 在浏览器打开';
+    }else{
+      body='这样图标会出现在主屏幕，打开就是全屏，不用每次找网址。更重要的是：<b>数据会一直留着</b>——只在 Safari 标签页里用的话，7 天不开会被系统清空。';
+      step='点底部分享 → 添加到主屏幕';
+    }
+
+    card.innerHTML='<div style="font-weight:600;font-size:16px;margin-bottom:6px">'+title+'</div>'+
+      '<div style="font-size:13.5px;line-height:1.6;color:#6C6357">'+body+'</div>'+
+      '<div style="margin-top:12px;display:flex;align-items:center;gap:8px;'+
+        'background:rgba(78,106,86,.09);border-radius:11px;padding:10px 12px;font-size:13px;color:#4E6A56;font-weight:600">'+
+        '<span style="font-size:15px">'+(isWeChat||isOtherApp?'↗':'⎙')+'</span><span>'+step+'</span></div>'+
+      '<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">'+
+        '<button id="iosTipLater" style="border:0;background:transparent;color:#8B8172;font:600 14px system-ui;padding:9px 12px;border-radius:10px">稍后</button>'+
+        '<button id="iosTipOk" style="border:0;background:#4E6A56;color:#fff;font:600 14px system-ui;padding:9px 18px;border-radius:10px">知道了</button>'+
+      '</div>';
+
+    wrap.appendChild(card);
+    document.body.appendChild(wrap);
+
+    function close(){ try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} wrap.remove(); }
+    card.querySelector('#iosTipOk').addEventListener('click',function(){
+      close();
+    });
+    card.querySelector('#iosTipLater').addEventListener('click',close);
+  }
+
+  // 等语言选择层等首启流程走完再弹，避免叠在一起
+  var st=document.createElement('style');
+  st.textContent='@keyframes iostip-in{from{transform:translateY(120%);opacity:0}to{transform:translateY(0);opacity:1}}';
+  document.head.appendChild(st);
+  setTimeout(build, 2600);
+})();
 </script>
 </body>
 </html>

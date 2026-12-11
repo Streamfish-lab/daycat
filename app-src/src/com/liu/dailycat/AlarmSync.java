@@ -52,11 +52,12 @@ public class AlarmSync {
         return h % 900000 + 1000;
     }
 
-    private static PendingIntent piOf(Context c, int rc, String title, String body, String key, long planned) {
+    private static PendingIntent piOf(Context c, int rc, int nid, String title, String body, String key, long planned) {
         Intent it = new Intent(c, ReminderReceiver.class);
         it.putExtra("title", title);
         it.putExtra("body", body);
         it.putExtra("rc", rc);
+        it.putExtra("nid", nid);   // 通知 id：两个备份闹钟共用同一个，漏网时是覆盖而不是并排两条
         if (key != null) {
             it.putExtra("key", key);
             it.putExtra("planned", planned);
@@ -99,7 +100,7 @@ public class AlarmSync {
                 String title = o.optString("title", "该做事了");
                 String body = o.optString("body", "");
                 int rc = rcOf(id);
-                PendingIntent pi = piOf(c, rc, title, body, id, at);
+                PendingIntent pi = piOf(c, rc, rc, title, body, id, at);
 
                 boolean done = false;
                 // 首选「闹钟式」闹钟：系统最高优先级，Doze/后台受限时也会把你叫醒
@@ -148,7 +149,7 @@ public class AlarmSync {
                 }
                 // 第二个闹钟：普通精确闹钟，和「闹钟式」互为备份，谁先醒谁响
                 try {
-                    PendingIntent pi2 = piOf(c, rc + 500000, title, body, id, at);
+                    PendingIntent pi2 = piOf(c, rc + 500000, rc, title, body, id, at);
                     if (Build.VERSION.SDK_INT >= 23) {
                         am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi2);
                     } else {
@@ -166,7 +167,9 @@ public class AlarmSync {
                     int old = e.getKey();
                     if (next.containsKey(old)) continue;
                     if (isTestRc(old)) continue;              // 测试闹钟别被正式同步顺手取消
-                    try { am.cancel(piOf(c, old, "", "", null, 0)); } catch (Exception ignored) {
+                    try { am.cancel(piOf(c, old, old, "", "", null, 0)); } catch (Exception ignored) {
+                    }
+                    try { am.cancel(piOf(c, old + 500000, old, "", "", null, 0)); } catch (Exception ignored) {
                     }
                     it.remove();
                 }

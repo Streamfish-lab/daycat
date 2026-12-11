@@ -27,6 +27,12 @@ import java.util.List;
 /** 桌面小组件：一周课表纵览 */
 public class WidgetProvider extends AppWidgetProvider {
 
+    /** 第 j1 节属于第几行（固定 4 行：1-2 / 3-4 / 5-6 / 7-8，再多也归到第 4 行） */
+    static int rowOf(int j1) {
+        j1 = Math.max(1, j1);
+        return Math.min(3, (j1 - 1) / 2);
+    }
+
     public static final String PREF = "widget";
     public static final String KEY = "data";
     public static final String ACT_NAV = "com.liu.dailycat.WIDGET_NAV";
@@ -393,14 +399,14 @@ public class WidgetProvider extends AppWidgetProvider {
             cv.drawText(WD1[i], cx, cy, hp);
         }
 
-        // 行按"本周实际有课的起始节"来分，不预设固定时段：
-        // 一天 4 门课就有 4 行，几门课都不会被挤掉
-        java.util.TreeSet<Integer> startSet = new java.util.TreeSet<Integer>();
-        for (JSONObject o : list) startSet.add(Math.max(1, o.optInt("j1", 1)));
-        List<Integer> starts = new ArrayList<Integer>(startSet);
-        int rows = starts.size();
+        // 固定 4 行：第 1-2 节、3-4 节、5-6 节、7-8 节，也就是上午两节、下午两节。
+        // 以前是按"本周实际有课的起始节"动态分行，课少的周缩成 3 行甚至 2 行，
+        // 格子位置跟着漂移——同一列第 2 格这周是上午第二节、下周变成下午第一节，
+        // 根本看不出某门课究竟在哪个时段。现在不管这周有几门课，永远 4 行，空着就空着。
+        final int[] STARTS = {1, 3, 5, 7};
+        int rows = STARTS.length;
 
-        if (rows == 0) {
+        if (list.isEmpty()) {
             Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
             t.setColor(sub);
             t.setTextSize(dp(c, 11));
@@ -416,20 +422,23 @@ public class WidgetProvider extends AppWidgetProvider {
         if (rowH < dp(c, 26f)) lines = 1;
 
         for (int ri = 0; ri < rows; ri++) {
-            final int j1 = starts.get(ri);
+            final int j1 = STARTS[ri];
             float top = gridTop + ri * rowH;
             for (int wd = 0; wd < 7; wd++) {
                 List<JSONObject> cell = new ArrayList<JSONObject>();
                 for (JSONObject o : list) {
                     if (o.optInt("wd", 0) != wd) continue;
-                    if (Math.max(1, o.optInt("j1", 1)) != j1) continue;
+                    if (rowOf(o.optInt("j1", 1)) != ri) continue;   // 按"落在第几行"归位，不再逐节精确匹配
                     cell.add(o);
                 }
                 int m = cell.size();
                 for (int k = 0; k < m; k++) {
                     JSONObject o = cell.get(k);
-                    int j2 = Math.max(j1, o.optInt("j2", j1));
-                    int span = Math.max(1, (j2 + 1) / 2 - (j1 - 1) / 2);
+                    /* 节次按课程自己的起止显示，不能拿行号的起始节顶替——
+                       第 2 节开始上的课显示成「1-2节」就不对了 */
+                    int cj1 = Math.max(1, o.optInt("j1", j1));
+                    int j2 = Math.max(cj1, o.optInt("j2", cj1));
+                    int span = Math.max(1, rowOf(j2) - ri + 1);
                     if (ri + span > rows) span = rows - ri;
 
                     // 卡片填满格子，只留 1dp 缝：整列看起来是连着的色块，紧凑
@@ -493,7 +502,7 @@ public class WidgetProvider extends AppWidgetProvider {
                     boolean hasPlace = place.length() > 0 && (lines >= 2);
                     // 4×5 第三行是节次；4×6 第四行是开始时间（取不到就不显示）
                     boolean showPeriod = lines >= 3;
-                    String pe = showPeriod ? fit(j1 + "-" + j2 + "节", avail * 1.15f, pp) : "";
+                    String pe = showPeriod ? fit(cj1 + "-" + j2 + "节", avail * 1.15f, pp) : "";
                     boolean showTime = lines >= 4 && tm.length() > 0;
                     String te = showTime ? fit(tm, avail * 1.20f, pp) : "";
 

@@ -183,6 +183,7 @@ var PLANLY_I18N = {
   "Свободного окна под {d} {day} нет — можно поставить внахлёст": "No free window for {d} {day} — you can still overlap",
   "Свободный день": "Free day",
   "Сегодня": "Today",
+  "课表": "Schedule",
   "Сегодня,": "Today,",
   "Серия удалена": "Series deleted",
   "Синий": "Blue",
@@ -1009,6 +1010,7 @@ var PLANLY_I18N = {
   "Свободного окна под {d} {day} нет — можно поставить внахлёст": "{day}没有 {d} 的空档，可以重叠安排",
   "Свободный день": "空闲的一天",
   "Сегодня": "今天",
+  "课表": "课表",
   "Сегодня,": "今天",
   "Серия удалена": "系列已删除",
   "Синий": "蓝色",
@@ -1415,7 +1417,7 @@ var PLANLY_I18N = {
   color-scheme: light dark;
   --bg:#FAF8F3; --surface:#fff; --surface-2:#FFFDFA; --field:rgba(120,106,80,.07);
   --text:#3B342B; --text-2:#7C7264; --text-3:#9E9285;
-  --sep:rgba(90,76,54,.13); --grid:rgba(90,76,54,.075);
+  --sep:rgba(90,76,54,.13); --grid:rgba(90,76,54,.052);
   --acc-l:110,143,118; --acc-d:143,174,139;
   --accent:rgb(var(--acc-l)); --accent-soft:rgba(var(--acc-l),.12); --accent-line:rgba(var(--acc-l),.26);
   --red:#D96A5A; --orange:#D99A5B; --green:#6E8F76; --gray:#A79C8D;
@@ -1430,7 +1432,7 @@ var PLANLY_I18N = {
   :root:not([data-theme="light"]){
     --bg:#14120E; --surface:#1E1B16; --surface-2:#26221C; --field:rgba(255,240,214,.07);
     --text:#F5EFE4; --text-2:#C0B5A3; --text-3:#8B8172;
-    --sep:rgba(255,240,214,.12); --grid:rgba(255,240,214,.07);
+    --sep:rgba(255,240,214,.12); --grid:rgba(255,240,214,.05);
     --accent:rgb(var(--acc-d)); --accent-soft:rgba(var(--acc-d),.14); --accent-line:rgba(var(--acc-d),.28);
     --red:#E8796A; --orange:#E0A467; --green:#8FAE8B;
     --chip:rgba(255,240,214,.07); --chip-2:rgba(255,240,214,.13);
@@ -1442,7 +1444,7 @@ var PLANLY_I18N = {
 :root[data-theme="dark"]{
   --bg:#14120E; --surface:#1E1B16; --surface-2:#26221C; --field:rgba(255,240,214,.07);
   --text:#F5EFE4; --text-2:#C0B5A3; --text-3:#8B8172;
-  --sep:rgba(255,240,214,.12); --grid:rgba(255,240,214,.07);
+  --sep:rgba(255,240,214,.12); --grid:rgba(255,240,214,.05);
   --accent:rgb(var(--acc-d)); --accent-soft:rgba(var(--acc-d),.14); --accent-line:rgba(var(--acc-d),.28);
   --red:#E8796A; --orange:#E0A467; --green:#8FAE8B;
   --chip:rgba(255,240,214,.07); --chip-2:rgba(255,240,214,.13);
@@ -1683,7 +1685,8 @@ body.kb .fmtpop{bottom:calc(var(--kb,0px) + 60px)}
 /* ---- 课表纵览 ---- */
 body.grid-mode .striprow{display:none}      /* 课表视图自带周次条，日期条留着会打架 */
 body.grid-mode #ddlBar{display:none!important}  /* 课表是看图，不掺截止任务，干净些 */
-.gridwrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 8px}
+.gridwrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 6px 0 0}
+/* 左边不再留白：时间列直接贴着屏幕边，省下来的 10px 全给 7 个课程列 */
 .gbar{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;padding:2px 0 8px;flex:none}
 .gtoday{position:absolute;right:0;top:50%;transform:translateY(-50%);
   font-size:11.5px;font-weight:600;color:var(--accent);padding:5px 10px;border-radius:20px;
@@ -1692,38 +1695,83 @@ body.grid-mode #ddlBar{display:none!important}  /* 课表是看图，不掺截�
   display:grid;place-items:center;padding-bottom:2px}
 .gbtn:active{background:var(--chip-2)}
 .gbtn[disabled]{opacity:.3}
-.gt{font-size:15.5px;font-weight:600;min-width:104px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.gt{font-size:15.5px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.gmid{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:112px}
+.gdate{font-size:11px;color:var(--text-3);font-variant-numeric:tabular-nums;letter-spacing:.2px;white-space:nowrap}
 .gt em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--accent);margin-left:4px}
 .gscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;padding-bottom:calc(90px + var(--sb))}
 /* 每周一张"纸"，横向排成一条轨道；切周时整条轨道平移一格，
    中途看到的是上一张的右半 + 下一张的左半，没有透明度变化。 */
-.gtrack{display:flex;width:100%;will-change:transform}
+.gtrack{display:flex;width:100%;min-height:100%;will-change:transform}
 .gg{flex:0 0 100%;min-width:0;display:grid;
-  grid-template-columns:38px repeat(7,minmax(0,1fr));gap:2px;padding:0 1px}
+  /* 时间列收窄到 31~38px 并跟着屏宽走，列间距从 2px 压到 1px：
+     省下来的宽度全给 7 个课程列，块才不至于又窄又长。 */
+  grid-template-columns:clamp(30px,7.3vw,36px) repeat(7,minmax(0,1fr));
+  gap:1px;padding:0;
+  /* 行高 48px：白天课是主力，块要比以前（40px）大，但不能一味加高——
+     54px 时两节连堂是 110px、宽才 50px，太瘦长；48px 是 1:1.9，接近 WakeUp。 */
+  /* 一行 = 一大节（两小节）。绝大多数课都是连上两节，按小节分格会碎成一片；
+     合成一大格之后格子少一半、每块也够大，412px 屏上一大节 112px，8 节占 4 行。 */
+  /* 表头单独定高，别让它也吃一大节的行高——否则「一 二 三…」下面会空出一整条 */
+  /* 表头行比内容高出一截：内容贴顶，下面留 ~16px，
+     日期和第一节之间才有呼吸，不会顶在一起 */
+    /* 表头行比内容高出一截：内容贴顶，下面留 ~16px，
+     日期和第一节之间才有呼吸，不会顶在一起 */
+  grid-template-rows:clamp(42px,10.5vw,50px);
+  /* 一行 = 一小节（左侧 1、2、3…），课程块跨两行合成一大块，
+     空格也按大节合并，看起来跟参考图一样，但不碎 */
+  /* 行高由 JS 算：一屏固定放 8 节（白天课是主力），
+     节次多（比如 12 节）也不四等分，超出的往下滚 */
+  grid-auto-rows:var(--rowh,clamp(48px,13.2vw,70px));
+  align-content:stretch;min-height:100%}
 @media (prefers-reduced-motion: reduce){
   .gtrack{transition:none!important}
 }
-.gh{display:flex;flex-direction:column;align-items:center;gap:1px;
-  font-size:10.5px;color:var(--text-3);padding:4px 0 3px;font-weight:500;line-height:1.1}
+.gh{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+  font-size:10.5px;color:var(--text-3);padding:3px 0 0;font-weight:500;line-height:1.1}
 .gh em{font-style:normal;font-size:9px;font-weight:500;color:var(--text-3);
   opacity:.75;font-variant-numeric:tabular-nums}
 .gh.today{color:var(--accent);font-weight:700}
 .gh.today em{color:var(--accent);opacity:1;font-weight:700}
-.gj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.5px;padding:2px 0}
-.gj b{font-size:11px;color:var(--text-2);font-weight:600;line-height:1;margin-bottom:1.5px}
-.gj span{font-size:7.5px;color:var(--text-3);line-height:1.12;font-variant-numeric:tabular-nums}
-.gc{background:var(--chip);border-radius:8px;min-height:46px}
-.gc.has{color:#fff;padding:5px 3px 4px;overflow:hidden;display:flex;flex-direction:column;gap:2px;
+.gj{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:5px 1px 0}
+/* 列宽收到刚好包住「08:45」，不再两侧各空 17px；
+   省下的宽度全给右边七个课程列 */
+.gj b{font-size:13.5px;color:var(--text-2);font-weight:700;line-height:1;margin-bottom:4px;letter-spacing:-.3px}
+.gj span{font-size:8.8px;color:var(--text-3);line-height:1.4;font-variant-numeric:tabular-nums;letter-spacing:-.4px;white-space:nowrap}
+.gc{background:var(--grid);border-radius:10px;
+  /* 空格用极淡的一层（和分隔线同一个色），靠 1px 的缝把它切成一张网格：
+     比原来 --chip 那种一眼看得见的灰块浅得多，既不像马赛克，也不至于空得没参照 */
+  box-shadow:inset 0 0 0 .5px rgba(120,106,80,.045)}
+html[data-theme="dark"] .gc,body.dark .gc{box-shadow:inset 0 0 0 .5px rgba(255,240,214,.05)}
+.gc.has{color:#fff;padding:9px 6px 6px;overflow:hidden;display:flex;flex-direction:column;gap:2px;justify-content:flex-start;
   box-shadow:0 1px 2px rgba(60,50,35,.12)}
 .gc.has:active{filter:brightness(.93)}
-.gc .n{font-size:9.5px;font-weight:600;line-height:1.25;letter-spacing:-.1px;word-break:break-all;
-  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.gc .p{font-size:8px;line-height:1.2;opacity:.9;word-break:break-all;margin-top:1px;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc .n{font-size:14px;font-weight:650;line-height:1.32;letter-spacing:-.1px;
+  word-break:normal;line-break:strict;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.gc .p{font-size:10.5px;line-height:1.3;opacity:.95;word-break:normal;line-break:strict;overflow-wrap:anywhere;margin-top:2px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gc .t{font-size:9.5px;line-height:1.25;opacity:.82;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .gc .more{position:absolute;right:3px;bottom:3px;font-size:8px;background:rgba(0,0,0,.28);
   border-radius:5px;padding:0 3px;line-height:1.3}
-.gc.has{position:relative}
+.gc.has{position:relative;
+  /* 块变大之后纯色太单调，补三层细节：外投影给一点浮起感、
+     内侧上沿一道极细高光模拟纸面、再叠一圈半透明描边收紧边缘 */
+  /* 课程块的质感：上面提亮、下面压暗做出体积，外面一道落影让它浮在网格上。
+     纯色块太平、只加投影又发灰，两层叠起来才有"实体卡片"的感觉。 */
+  background-image:linear-gradient(180deg,
+    rgba(255,255,255,.30) 0%,rgba(255,255,255,.06) 38%,
+    rgba(0,0,0,.06) 62%,rgba(0,0,0,.24) 100%);
+  box-shadow:0 5px 12px rgba(0,0,0,.30),
+             0 1px 3px rgba(0,0,0,.18),
+             inset 0 1.5px 0 rgba(255,255,255,.50),
+             inset 0 -2px 3px rgba(0,0,0,.15)}
+
+
+
+
 .gempty{padding:40px 24px;text-align:center;color:var(--text-3);font-size:13px;line-height:1.8}
 .gempty button{margin-top:14px;background:var(--accent);color:#fff;border:0;border-radius:12px;
   padding:11px 22px;font:600 14px system-ui}
@@ -1833,6 +1881,24 @@ html[lang="en"] .block.narrow .btm,html[lang="en"] .cblock.narrow .btm{width:33p
 .hsearch input{width:100%;box-sizing:border-box;border:0;background:var(--field);border-radius:11px;
   padding:11px 13px;font-size:14px;color:var(--text);outline:none}
 .hsearch input::placeholder{color:var(--text-3)}
+.hresbar{font-size:11.5px;color:var(--text-3);margin:2px 0 8px}
+.rsect{display:inline-block;font-size:10px;font-weight:500;color:var(--text-3);
+  background:rgba(120,132,148,.13);letter-spacing:.03em;padding:2.5px 7px;border-radius:5px;margin:14px 0 -1px}
+#hRes .faqitem+.faqitem{border-top:1px solid var(--sep);padding-top:13px;margin-top:11px}
+#hRes .faqitem{padding-bottom:12px}
+.faqitem:first-child .rsect{margin-top:2px}
+.faqitem mark{background:rgba(255,196,0,.32);color:inherit;border-radius:3px;padding:0 1.5px}
+.hchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.hchips button{border:0;background:var(--chip);color:var(--text-2);font:inherit;font-size:12px;
+  padding:7px 13px;border-radius:999px;cursor:pointer}
+.hchips button:active{opacity:.65}
+.hmore{display:block;width:100%;margin:16px 0 4px;border:0;background:var(--chip);color:var(--text-2);
+  font:inherit;font-size:12.5px;padding:11px;border-radius:11px;cursor:pointer}
+#hRes .faqitem.more{cursor:pointer}
+#hRes .faqitem.more .faqa{max-height:92px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 58%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 58%,transparent 100%)}
+#hRes .faqitem.more.open .faqa{max-height:none;-webkit-mask-image:none;mask-image:none}
 .hTop{position:absolute;right:15px;bottom:22px;width:44px;height:44px;border-radius:50%;
   background:var(--surface);border:1px solid var(--sep);box-shadow:0 8px 22px -10px rgba(0,0,0,.45);
   display:grid;place-items:center;font-size:17px;color:var(--text-2);z-index:30;cursor:pointer}
@@ -1940,7 +2006,11 @@ body.reorder .sec.empty-sec{display:block}
 .sec-h .chev{margin-left:auto}
 .list{display:flex;flex-direction:column;gap:6px;min-height:8px;border-radius:12px}
 body.reorder .list{min-height:44px;outline:1px dashed var(--sep);outline-offset:3px}
-.item{display:flex;align-items:center;gap:11px;background:var(--surface);border-radius:12px;padding:11px 12px;touch-action:pan-y}
+.item{display:flex;align-items:center;gap:11px;background:var(--surface);border-radius:14px;padding:12px 13px;
+  margin-bottom:9px;touch-action:pan-y;
+  /* 以前只有背景和圆角、没有下间距，几张卡片上下紧贴在一起，
+     看起来像一整块被切成条——现在每张卡片之间留 9px，背景色透出来才是一块一块的 */
+  box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 6px 16px -14px rgba(90,80,60,.9)}
 .item.floating{position:fixed;z-index:60;box-shadow:var(--shadow);transform:scale(1.02);pointer-events:none;margin:0}
 .ph{border-radius:12px;background:var(--chip);}
 .chk{width:22px;height:22px;border-radius:50%;border:1.7px solid var(--text-3);flex:none;display:grid;place-items:center}
@@ -2042,6 +2112,10 @@ textarea.f-note{width:100%;background:var(--field);border:0;border-radius:12px;p
 .chips button.on{background:var(--accent);color:#fff}
 .chips button.add{color:var(--accent);font-weight:600}
 .hint{font-size:12px;color:var(--text-3);padding:0 4px}
+/* 设置里每个模块标题下面的说明：比标题小一号、淡一点，一句话讲清这项是干什么的 */
+.hintd{font-size:11.5px;color:var(--text-3);padding:0 4px;margin:-3px 0 8px;line-height:1.55;opacity:.85}
+.hintd b{font-weight:600;color:var(--text-2);opacity:1}
+.row .hintd{padding:0;margin:2px 0 0}
 .warn{font-size:13px;color:var(--orange);padding:2px 4px;display:flex;gap:6px;align-items:flex-start}
 .prim{width:100%;padding:13px;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;text-align:center}
 .prim:active{opacity:.85}
@@ -2103,9 +2177,15 @@ textarea.f-note{width:100%;background:var(--field);border:0;border-radius:12px;p
 .ddlhead{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3);margin:2px 2px 8px}
 .ddlhead b{color:var(--text-2);font-weight:600;font-size:13px;letter-spacing:.2px}
 .ddlrow{display:flex;align-items:center;gap:10px;padding:7px 0;min-height:44px}
-.ddlmore{margin:2px 0 2px;padding:9px 10px;border-radius:9px;text-align:center;font-size:12.5px;font-weight:500;
-  color:var(--text-2);background:var(--field);cursor:pointer}
-.ddlmore:active{background:var(--chip-2)}
+.ddlmore{display:flex;align-items:center;justify-content:center;gap:5px;
+  margin:8px auto 4px;padding:7px 15px;width:fit-content;border:0;
+  border-radius:20px;font:600 12px/1 inherit;color:var(--text-2);
+  background:var(--chip);cursor:pointer;transition:background .15s,transform .12s}
+.ddlmore:active{background:var(--chip-2);transform:scale(.96)}
+.ddlmore svg{width:13px;height:13px;stroke:currentColor;fill:none;
+  stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.ddlmore.open svg{transform:rotate(180deg)}
+.ddlmore span{letter-spacing:.2px}
 .ddlrow .nm{font-size:14.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ddlrow .meta{display:flex;align-items:center;gap:6px;margin-top:4px}
 .ddlrow .dd{font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
@@ -2403,7 +2483,6 @@ html.standalone,html.standalone body{background:var(--bg)}
         <div class="viewseg" id="modeSeg">
           <button data-m="scale" class="on" aria-label="Временная шкала" data-i18n-aria="Временная шкала"><svg viewBox="0 0 24 24"><path d="M4 3v18"/><rect x="8" y="4.5" width="12" height="6" rx="2"/><rect x="8" y="13.5" width="8.5" height="6" rx="2"/></svg></button>
           <button data-m="list" aria-label="Список" data-i18n-aria="Список"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
-          <button data-m="grid" aria-label="课表" data-i18n-aria="课表"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M9 9v12M15 9v12"/></svg></button>
         </div>
         <button class="ib" id="bCal" aria-label="月历" data-i18n-aria="月历"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
         <button class="ib" id="bSet1" aria-label="Настройки" data-i18n-aria="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 008 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H2a2 2 0 110-4h.1A1.6 1.6 0 004.6 8a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V2a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H22a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></button>
@@ -2417,15 +2496,6 @@ html.standalone,html.standalone body{background:var(--bg)}
     <button class="ddlbar" id="ddlBar" hidden></button>
     <div class="tlwrap" id="tlwrap"><div class="anybox" id="anybox" hidden></div><div class="tl" id="tl"></div></div>
     <div class="scroll" id="daylist" hidden></div>
-    <div class="gridwrap" id="gridwrap" hidden>
-      <div class="gbar">
-        <button class="gbtn" id="gwPrev" aria-label="上一周">‹</button>
-        <div class="gt" id="gwTitle">第 1 周</div>
-        <button class="gbtn" id="gwNext" aria-label="下一周">›</button>
-        <button class="gtoday" id="gwToday" hidden>本周</button>
-      </div>
-      <div class="gscroll" id="gscroll"><div class="gtrack" id="gtrack"><div class="gg" id="gg"></div></div></div>
-    </div>
   </section>
 
   <section class="view" id="v-list">
@@ -2436,6 +2506,7 @@ html.standalone,html.standalone body{background:var(--bg)}
       </div>
       <div class="grow"></div>
       <button class="ib" id="bSearch" aria-label="搜索" data-i18n-aria="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
+      <button class="ib" id="bArch" aria-label="归档" data-i18n-aria="Архив"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/></svg></button>
       <button class="ib" id="bSet2" aria-label="Настройки" data-i18n-aria="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 008 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H2a2 2 0 110-4h.1A1.6 1.6 0 004.6 8a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V2a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H22a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></button>
     </div>
     <div class="ddlwrap"><div class="ddlbox" id="ddlBox"></div></div>
@@ -2496,9 +2567,25 @@ html.standalone,html.standalone body{background:var(--bg)}
         <p class="sub" id="aSub">Пусто</p>
       </div>
       <div class="grow"></div>
+      <button class="ib" id="bArchBack" aria-label="返回任务"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="ib" id="bSet3" aria-label="Настройки" data-i18n-aria="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 008 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H2a2 2 0 110-4h.1A1.6 1.6 0 004.6 8a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V2a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H22a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></button>
     </div>
     <div class="scroll" id="archive"></div>
+  </section>
+
+  <section class="view" id="v-grid">
+    <div class="gridwrap" id="gridwrap">
+      <div class="gbar">
+        <button class="gbtn" id="gwPrev" aria-label="上一周">‹</button>
+        <div class="gmid">
+          <div class="gt" id="gwTitle">第 1 周</div>
+          <div class="gdate" id="gwDate"></div>
+        </div>
+        <button class="gbtn" id="gwNext" aria-label="下一周">›</button>
+        <button class="gtoday" id="gwToday" hidden>本周</button>
+      </div>
+      <div class="gscroll" id="gscroll"><div class="gtrack" id="gtrack"><div class="gg" id="gg"></div></div></div>
+    </div>
   </section>
 
   <button class="fab" id="fab" aria-label="Новое дело" data-i18n-aria="Новое дело"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -2517,8 +2604,8 @@ html.standalone,html.standalone body{background:var(--bg)}
     <button class="tab" data-view="notes">
       <svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M15 4v4h4M8 12h8M8 16h5"/></svg><span data-i18n="Заметки">Заметки</span>
     </button>
-    <button class="tab" data-view="arch">
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/></svg><span data-i18n="Архив">Архив</span>
+    <button class="tab" data-view="grid">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M9 9v12M15 9v12"/></svg><span data-i18n="课表">课表</span>
     </button>
   </nav>
 </div>
@@ -2642,8 +2729,8 @@ var UIM={
   hintBackup:"换手机或重装前先「导出」，发到微信存着。",
   author:"本软件由 Streamfish 制作", verApp:"独立应用", verWeb:"浏览器版", close:"关闭",
   hintTerm:"填第 1 周周一的日期，课程才会排到时间轴上。",
-  hintWidget:"长按桌面空白 → 小组件，里面有三个：一周课表 4×4（课名 + 地点）、4×5（多一行节次）、4×6（再多一行开始时间）。选一个拖出来，尺寸固定，拉不动。",
-  warnWidget:"组件画的是你「导入的那份课表」，不会跟着 App 里的临时调课、停课、换教室变化。",
+  hintWidget:"长按桌面空白 → 小组件，三种尺寸可选（4×4 / 4×5 / 4×6，逐级多一行课名、节次、开始时间）。",
+  warnWidget:"画的是导入的那份课表，App 内的临时调课、停课不会同步过去。",
   rowWidget:"桌面小组件", wgOk:"已同步 {n} 门课", wgNone:"还没同步过", wgErr:"渲染失败", wgTap:"点一下看详情",
   eDeadline:"截止日期", eDurChips:"时长快选", eRemind:"到点提醒", eRepeat:"重复",
   remNone:"不提醒", remOnTime:"准时", rem5:"提前 5 分钟", rem10:"提前 10 分钟", rem30:"提前半小时", rem60:"提前 1 小时",
@@ -2751,8 +2838,8 @@ var UIM={
   hintBackup:"Export before switching phones and keep the file somewhere safe.",
   author:"Made by Streamfish", verApp:"app", verWeb:"browser", close:"Close",
   hintTerm:"Set the Monday of week 1 so classes can be placed on the timeline.",
-  hintWidget:"Long-press the home screen → Widgets — three to choose from: 4×4 (class + room), 4×5 (adds the periods), 4×6 (also adds the start time). Pick one; the size is fixed and cannot be stretched.",
-  warnWidget:"The widget draws the timetable you imported. One-off moves, cancellations or room changes made in the app do not appear on it.",
+  hintWidget:"Long-press the home screen → Widgets. Three fixed sizes: 4×4, 4×5, 4×6 — each adds one more line (class, periods, start time).",
+  warnWidget:"Shows the imported timetable only — one-off changes made in the app do not appear.",
   rowWidget:"Home widget", wgOk:"{n} classes synced", wgNone:"Not synced yet", wgErr:"Render failed", wgTap:"Tap for details",
   eDeadline:"Due date", eDurChips:"Quick duration", eRemind:"Reminder", eRepeat:"Repeat",
   remNone:"Off", remOnTime:"On time", rem5:"5 min before", rem10:"10 min before", rem30:"30 min before", rem60:"1 hour before",
@@ -2855,7 +2942,7 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
-var BUILD='2.0.75'; var VCODE=190;
+var BUILD='2.1.0'; var VCODE=210;
 /* 装进 APK 后以安装包里的真实版本为准 —— 免得改了 manifest 忘了改这两行 */
 (function(){
   try{
@@ -4214,7 +4301,7 @@ function renderDDL(){
   }
   if(!box) return;
   if(!list.length){ box.innerHTML=''; return; }
-  var LIM=3;
+  var LIM=2;                     // 只露两条，剩下的收起来，省出空间给下面的任务列表
   var h='<div class="ddlhead"><b>'+UIx('ddlTitle')+'</b><span>'+UIx('ddlN',{n:list.length})+'</span></div>';
   var shown=__ddlOpen?list.length:Math.min(list.length,LIM);
   for(i=0;i<shown;i++){
@@ -4226,9 +4313,11 @@ function renderDDL(){
        '<button class="chk" data-act="done" aria-label="完成" data-i18n-aria="完成"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button></div>';
   }
   if(list.length>LIM){
-    h+='<div class="ddlmore" id="ddlMore">'+(__ddlOpen
-        ? T('收起','Show less')
-        : T('还有 '+(list.length-LIM)+' 项','+'+ (list.length-LIM) +' more'))+' ⌄</div>';
+    h+='<button class="ddlmore'+(__ddlOpen?' open':'')+'" id="ddlMore">'+
+        '<span>'+(__ddlOpen
+          ? T('收起','Show less')
+          : T('还有 '+(list.length-LIM)+' 项','+'+ (list.length-LIM) +' more'))+'</span>'+
+        '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>';
   }
   box.innerHTML=h;
   var more=$('#ddlMore',box);
@@ -4983,9 +5072,10 @@ function renderHead(){
     var wkNo=termWeekOf(S.date);
     wkEl.textContent=(wkNo>0)?UIx('weekN',{n:wkNo}):'';
   }
-  /* 只有停在今天才画进度条；翻到别的日期就只留「几分之几」，省地方给「今天」按钮 */
+  /* 进度条常显：以前日程页头部挤了「课表」开关，地方不够才只在今天画。
+     课表已经拆成独立模块，位置腾出来了，翻到哪天都能看到完成的几分之几。 */
   var pbar=document.querySelector('.prog .bar');
-  if(pbar) pbar.style.display=(S.date===todayISO())?'':'none';
+  if(pbar) pbar.style.display='';
   var allTotal=all.reduce(function(a,t){return a+(t.dur||0);},0);
   $('#dSub').textContent=all.length
     ? UIx('dsubSum',{a:all.length,b:dn,c:durStr(allTotal)})
@@ -9286,6 +9376,55 @@ var HELP=[
 ['月历下面的下划线和圆点？',
  '下划线：这一天有安排（普通任务或截止任务）。\n圆点颜色：那一天的状态色。'],
 ]],
+['设置里的每一项',[
+['网格步长是干什么的？在哪儿拖时间？',
+ '网格步长 = 拖时间的时候，时间会「跳」到的刻度。设成 15，拖到 7:03 会落到 7:00，拖到 7:08 会落到 7:15。数字越小越自由，5 分钟最细，30 分钟最粗。\n\n在哪儿拖（这是最多人卡住的地方）：\n1. 底部点「日程」\n2. 右上角切到「时间轴」模式 —— 列表模式里没有卡片，拖不了\n3. 按住一张任务卡片上下拖 → 改开始时间\n4. 按住卡片最下边缘上下拖 → 改时长\n拖的过程中卡片跟着手走，松手才吸附到刻度上。\n\n谁受它影响：\n· 时间轴里拖动卡片改出来的时间\n· 拖卡片下边缘改出来的时长\n· 编辑面板里改「结束时间」算出来的时长\n\n谁不受它影响：\n· 编辑面板里直接填的开始时间，填 7:03 就是 7:03\n· 课表按节次排，和它无关（课表看「节次时间」）\n· 截止任务的日期\n\n怎么选：\n· 5 分钟：排得很细，适合番茄钟、碎片事\n· 15 分钟：日常最省心，半小时的会、一节课都能拖准\n· 30 分钟：手一抖就跳一小时，除非你所有事都是整点整半\n没有「关闭吸附」这个选项，最细就是 5 分钟。',
+ '网格步长 网格补偿 步长 吸附 拖动 拖 时间轴 精度 5分钟 15分钟 30分钟 分钟 对准 整点'],
+
+['一天的边界和刻度（px/时）管什么？',
+ '这三项只改时间轴怎么画，不动任何任务的数据。\n\n开始时间（默认 7:00）：时间轴最上面一格从几点起。\n结束时间（默认 23:00）：画到几点为止。\n刻度（40–120 px/时）：每一小时占多高。数字小 → 一屏看到的小时多、卡片扁；数字大 → 卡片长、看得细，但要多往下滚。\n\n位置：设置里「一天的边界」那张卡，右边有 − / +，点一下变一档。\n\n超出范围的任务不会被藏起来，会贴在时间轴最上沿或最下沿，照样显示时间。想正常拖动它，先把开始或结束时间调宽。\n晚上不看时间轴的话，把结束时间调到 20:00，一屏就全是白天。',
+ '边界 开始时间 结束时间 刻度 px 每小时 高度 显示范围 一屏 缩放'],
+
+['主题、强调色、语言分别管什么？',
+ '主题：跟随系统 / 浅色 / 深色。点了立刻变，不用重启。\n\n强调色：7 个（绿、蓝、靛、紫、粉、青、石墨）。只改按钮、开关、进度条、选中态这些地方的颜色，不改任务卡片的底色 —— 卡片颜色是优先级自己的。\n\n语言：中文 / English。点完会自己重启一次，这是正常的，界面文字在启动时加载。',
+ '主题 深浅 暗色 亮色 夜间 强调色 颜色 配色 语言 English 英文 重启'],
+
+['课表那一块的每一项分别是什么意思？',
+ '在时间轴显示课程：关掉之后，课只留在「课表」页，时间轴上不再占位置。\n\n开学第一周（周一）：填第 1 周那一天是几号。App 靠它算「现在是第几周」，也靠它把「1–8 周」的课只排在前 8 周。填错了会出现课一直在、或者该来的周没来。\n\n已导入课程：只是显示门数，改不了。\n\n导入：选学校教务系统导出的 .xlsx 文件。\n\n节次时间：每节课几点到几点（共 12 节）。这个必须先对，否则课全错位。它和「网格步长」是两套东西，别混：节次时间是课表的作息，网格步长是拖任务的时间精度。\n\n清空课程：只删课程，任务和笔记都不动。',
+ '课表 显示课程 开学第一周 学期 第几周 课程门数 导入 节次时间 作息 清空课程 错位'],
+
+['桌面小组件有几种尺寸？为什么不跟着课表变？',
+ '长按桌面空白 → 小组件 → 找到 Schedule，有 4×4 / 4×5 / 4×6 三种尺寸，拖出来就能用。\n\n固定 4 行：上午两节、下午两节。再多的课要进 App 里看 —— 这是为了让一屏只看白天，不用在桌面上滚。\n\n它画的是你导入的那份课表。App 里临时调的课、停的课不会同步过去，这是设计如此：小组件只读导入数据，不读临时改动。\n\n想让它重画：打开一次 App 就行；过了零点也会自己翻到新的一天。',
+ '小组件 桌面 尺寸 4x4 4x5 4x6 不更新 不同步 四行 白天'],
+
+['到点通知和「通知检查」怎么用？',
+ '设置 →「提醒」→ 到点通知，是总开关，关掉就什么通知都不发。\n\n右边点「通知检查」进排查页，三行状态排开：\n· 通知状态：没权限 / 通知被关 / 频道被静音 → 点这一行直接跳系统设置\n· 闹钟精度：显示「精确」才准点；显示「不精确」点一下去开\n· 上次发通知：几点几分发的，还带「准时 / 晚 N 秒」，能分清是系统延迟还是压根没发\n\n下面还有「发一条测试通知」，点了应该立刻弹出来。不弹就是权限或系统拦截。\n\n通知只对「设了具体时间」的任务生效；没有时间的任务不会提醒。',
+ '通知 提醒 通知检查 权限 精确闹钟 测试通知 不响 静音 延迟 晚几秒'],
+
+['工具里的「摊平一段时间的事」是干什么的？',
+ '给「攒了一堆过期任务」用的。\n\n打开后选起止日期，它把这段时间里所有没做完的事列出来，让你选两种去处：\n· 放回列表：把这些事的时间全部清掉，打包进一个文件夹，之后从列表里一条条重新安排\n· 存成笔记：生成一份「一天一页」的清单笔记；原来那些事留在原位不动，勾上「从日程里去掉」才会真摘走\n\n什么时候用：出去玩一周回来、考完试、病好了 —— 几十条任务一条条改日期会改到崩溃。',
+ '工具 摊平 摊开 重新排 一堆任务 过期 堆积 列表 笔记 清时间'],
+
+['导出备份、导出到系统日历、恢复，各是干什么的？',
+ '导出备份：生成一个 .json 文件，装着全部任务、课表、笔记、设置。发到微信或存进手机文件，换手机、重装前必做。\n\n导出到系统日历：生成一个 .ics 文件，导进手机「日历」App。主要给 iPhone 网页版用 —— 网页版没法在后台提醒，导进日历后由系统提醒。安卓版不需要，用不到。\n\n从备份文件恢复：选那个 .json，会整体覆盖当前数据（任务、课表、笔记、设置全换掉），不是合并。恢复前会自动存一个撤销点，点「撤销」能退回去。\n\n用浏览器打开时看不到这几项，浏览器拿不到文件系统。',
+ '备份 导出 恢复 系统日历 ics 日历 换手机 文件 覆盖 合并'],
+
+['自动备份多久一次？备份存在哪里？',
+ 'App 每周自动存一份，存在 App 自己的目录里，不上传、不发网盘。\n\n设置里「自动备份」那行右边写着最近一次的时间，点开能看到「共 N 份」，可以挑一份恢复。\n网页版不支持自动备份。\n\n它不算完整的换机方案：手机丢了、卸载了，App 目录一起没。真要保命还是「导出备份」发到微信。',
+ '自动备份 每周 备份位置 目录 几份 本地'],
+
+['「清空全部数据」会删掉什么？',
+ '任务、文件夹、笔记、课表、设置全部清空，回到刚装好的状态。\n\n会先弹一次确认。清完可以点「撤销」退回来，但只要又做了别的操作，撤销点就没了。\n\n想留后路：先「导出备份」，再清。',
+ '清空 删除 重置 全部 恢复出厂'],
+
+['检查更新和底部那行版本号是什么意思？',
+ '检查更新：读一次线上版本号文件，有新版给出下载入口，没有就提示已是最新。只读一个版本号文件，不上传任何东西。\n\n「Schedule v2.1.0 · 独立应用」是当前版本，「独立应用」表示装的是 APK；用浏览器打开会写「浏览器版」。\n\n再下面「WebView 1xx · 全部正常 / 基本正常 / 部分样式降级」是系统内核版本。显示「部分样式降级」说明系统太老，去应用商店更新 Android System WebView 就好。',
+ '检查更新 更新 版本号 WebView 内核 降级 新版本 升级'],
+
+['设置里某一项看不懂，搜也搜不到怎么办？',
+ '就搜这里。顶上搜索框可以搜两三个字的关键词，多个词用空格隔开，会同时匹配标题、正文和常见说法 —— 比如搜「步长」「吸附」「拖」都能找到网格步长，搜「组」「卡片」能找到界面相关。\n\n搜不到就换个更短的词，一般两三个字最容易命中。',
+ '搜索 搜不到 看不懂 帮助 常见疑问 关键词'],
+]],
 ];
 
 /* 常见疑问的英文版，和 HELP 一一对应（顺序、分组数完全一致） */
@@ -9408,6 +9547,55 @@ var HELP_EN=[
 ['What are the underline and dot under the calendar?',
  'Underline: that day has something scheduled (one-off or deadline).\nDot colour: that day’s mood colour.'],
 ]],
+['Every setting explained',[
+['What does the grid step do, and where do I drag?',
+ 'The grid step is the interval a dragged time snaps to. With 15, dragging to 7:03 lands on 7:00 and 7:08 lands on 7:15. Smaller is finer; 5 is the finest, 30 the coarsest.\n\nWhere to drag (this is where most people get stuck):\n1. Tap Day at the bottom\n2. Switch to Timeline mode at the top right - list mode has no blocks to drag\n3. Press and drag a task block up or down to change its start time\n4. Press and drag the bottom edge of a block to change its length\nThe block follows your finger while dragging; it snaps when you let go.\n\nWhat it affects:\n- start times produced by dragging blocks\n- durations produced by dragging a block edge\n- the duration worked out from the End time in the editor\n\nWhat it does not affect:\n- a start time typed straight into the editor - 7:03 stays 7:03\n- classes, which follow period times, not the grid step\n- deadline dates\n\nHow to pick:\n- 5 min: very fine, good for pomodoro and small errands\n- 15 min: the calm default; half-hour meetings and classes land cleanly\n- 30 min: one slip jumps a whole hour\nThere is no way to turn snapping off; 5 minutes is the finest.',
+ 'grid step snap snapping drag timeline precision 5 15 30 minutes round'],
+
+['What do the day bounds and the px/hour scale do?',
+ 'These three only change how the timeline is drawn; no task data is touched.\n\nStart (default 7:00): the first hour on the timeline.\nEnd (default 23:00): the last hour drawn.\nScale (40-120 px/hour): how tall one hour is. Smaller means more hours on screen and flatter blocks; larger means taller blocks and more detail, but more scrolling.\n\nWhere: the Day bounds card in Settings, with - and + on the right; each tap moves one step.\n\nTasks outside the range are not hidden - they are pinned to the top or bottom edge with their time shown. Widen the bounds if you need to drag them normally.\nIf you never look at the evening, set End to 20:00 and one screen becomes all daytime.',
+ 'day bounds start end scale px hour height range zoom'],
+
+['What do theme, accent colour and language each do?',
+ 'Theme: follow system / light / dark. Applies instantly, no restart.\n\nAccent colour: seven choices (green, blue, indigo, purple, pink, teal, graphite). It recolours buttons, switches, the progress bar and selected states only - task block colours come from priority and stay as they are.\n\nLanguage: Chinese / English. The app restarts once after switching; that is normal, interface text loads at launch.',
+ 'theme dark light accent colour color language english restart'],
+
+['What does each row under Class schedule mean?',
+ 'Show classes on timeline: turn it off and classes stay only on the Timetable page - the timeline stops holding space for them.\n\nFirst week (Monday): the date of week 1 Monday. The app uses it to know which week it is, and to show a weeks 1-8 course only in those weeks. Get it wrong and classes either never leave or never arrive.\n\nImported courses: a count only, not editable.\n\nImport: pick the .xlsx exported from your school system.\n\nPeriod times: when each of the 12 periods runs. These must be right or every class lands in the wrong slot. They are not the grid step - period times are the timetable itself, the grid step is drag precision for tasks.\n\nClear courses: removes classes only; tasks and notes stay.',
+ 'class schedule show classes term start week count import period times clear'],
+
+['What widget sizes are there, and why do they not follow my edits?',
+ 'Long-press an empty spot on the home screen, choose Widgets, find Schedule: three sizes, 4x4 / 4x5 / 4x6, drag one out.\n\nAlways four rows: two morning periods, two afternoon. Anything beyond that lives in the app - that keeps the widget to the daytime and avoids scrolling on the home screen.\n\nIt draws the timetable you imported. One-off room changes or skipped classes made in the app do not show up there by design: the widget reads the imported file only.\n\nTo refresh it, open the app once; it also rolls over at midnight by itself.',
+ 'widget home screen size 4x4 4x5 4x6 not updating sync rows'],
+
+['How do reminders and Notification check work?',
+ 'Settings - Reminders - Due notifications is the master switch; off means nothing rings.\n\nTap Notification check for the diagnostics page, three rows side by side:\n- Notification state: no permission / turned off / channel muted - tap the row to jump to system settings\n- Alarm accuracy: only "exact" rings on time; if it says "inexact", tap to fix\n- Last notification: the time it fired, plus "on time" or "N seconds late" - that tells you whether the system delayed it or nothing was sent at all\n\nThere is also Send a test notification: it should pop up immediately. If it does not, permission or the system is blocking it.\n\nReminders only apply to tasks with a specific time; untimed tasks never ring.',
+ 'notification reminder permission exact alarm test not ringing muted delay'],
+
+['What is "Spread out a pile of tasks" for?',
+ 'For the backlog you built up.\n\nPick a date range; it lists everything unfinished in that range and offers two destinations:\n- Back to the task list: their times are cleared and they are packed into one folder, ready to be rescheduled one by one\n- Save as a note: builds a one-page-per-day checklist note; the original tasks stay where they are unless you tick "remove from schedule"\n\nWhen to use it: back from a week away, after exams, after being ill - editing dates on dozens of tasks one at a time will drive you up the wall.',
+ 'tools spread reschedule backlog pile overdue list note clear time'],
+
+['What are Export backup, Export to Calendar and Restore?',
+ 'Export backup: a .json file holding every task, class, note and setting. Send it to yourself or save it to Files - do this before switching phones or reinstalling.\n\nExport to Calendar: an .ics file you import into the phone Calendar app. Mainly for the iPhone web version, which cannot ring in the background - Calendar handles the reminders instead. On Android you do not need it.\n\nRestore from file: pick that .json and it replaces everything (tasks, classes, notes, settings) - it does not merge. One undo point is stored first, so Undo can take you back.\n\nIn a browser these rows are unavailable; the browser has no file system.',
+ 'backup export restore calendar ics switch phone file replace merge'],
+
+['How often is the automatic backup, and where is it kept?',
+ 'Once a week, inside the app private folder. Nothing is uploaded or sent to a cloud drive.\n\nThe row shows the last backup time; tap it to see how many copies exist and restore one.\nThe web version has no automatic backup.\n\nIt is not a full phone-migration plan: lose the phone or uninstall and the folder goes with it. Export a backup to WeChat for that.',
+ 'auto backup weekly where stored copies local'],
+
+['What does "Delete all data" remove?',
+ 'Tasks, folders, notes, classes and settings - everything goes back to a fresh install.\n\nIt asks for confirmation. Undo brings it back, but only until you do anything else.\n\nExport a backup first if you want a way out.',
+ 'delete all data reset wipe clear factory'],
+
+['What are Check for updates and the version line at the bottom?',
+ 'Check for updates reads one online version file: if a newer build exists you get a download link, otherwise it says you are current. Nothing is uploaded.\n\n"Schedule v2.1.0 - standalone app" is the current build; "standalone app" means the APK. Opened in a browser it says "browser version".\n\nBelow that, "WebView 1xx - all good / fine / some styles degraded" is the system engine version. "Some styles degraded" means the system is old: update Android System WebView from the app store.',
+ 'check for updates version webview engine degraded upgrade'],
+
+['A setting makes no sense and searching does not find it?',
+ 'Search here. Two or three characters is plenty; separate words with spaces and it matches titles, body text and common wording - try "step", "snap" or "drag" for the grid step, "group" or "card" for interface items.\n\nIf nothing comes up, use a shorter word. Two or three characters works best.',
+ 'search cannot find help faq keyword'],
+]],
 ];
 
 function openHelp(){
@@ -9416,7 +9604,7 @@ function openHelp(){
   SRC.forEach(function(sec){
     listHTML+='<div class="faqsec"><div class="faqh">'+sec[0]+'</div>';
     sec[1].forEach(function(qa){
-      listHTML+='<div class="faqitem"><div class="faqq">'+qa[0]+'</div><div class="faqa">'+qa[1]+'</div></div>';
+      listHTML+='<div class="faqitem" data-kw="'+esc(qa[2]||'')+'"><div class="faqq">'+qa[0]+'</div><div class="faqa">'+qa[1]+'</div></div>';
     });
     listHTML+='</div>';
   });
@@ -9425,37 +9613,189 @@ function openHelp(){
     '<div class="sh-b" id="hBody" style="padding-bottom:calc(84px + var(--sb));position:relative">'+
       '<div class="hsearch"><input id="hQ" type="search" placeholder="'+UIx('helpPh')+'" autocomplete="off"></div>'+
       '<div id="hList">'+listHTML+'</div>'+
-      '<div class="hint" id="hNone" style="text-align:center;padding:26px 0" hidden>'+UIx('helpNone')+'</div>'+
+      '<div id="hRes" hidden></div>'+
+      '<div id="hNone" hidden><div class="hint" style="text-align:center;padding:20px 0 0">'+UIx('helpNone')+'</div>'+
+        '<div class="hchips" id="hSug"></div></div>'+
     '</div>'+
     '<button class="hTop" id="hTop" hidden aria-label="回到顶部" data-i18n-aria="回到顶部">↑</button>');
   $('#hClose',sh).addEventListener('click',closeSheet);
-  var body=$('#hBody',sh), q=$('#hQ',sh), topBtn=$('#hTop',sh), none=$('#hNone',sh);
-  q.addEventListener('input',function(){
-    var v=this.value.trim().toLowerCase(), any=false;
-    $$('.faqitem',sh).forEach(function(it){
-      var hit=!v||it.textContent.toLowerCase().indexOf(v)>=0;
-      it.hidden=!hit; if(hit) any=true;
+  var body=$('#hBody',sh), q=$('#hQ',sh), topBtn=$('#hTop',sh), none=$('#hNone',sh),
+      list=$('#hList',sh), res=$('#hRes',sh), sug=$('#hSug',sh);
+
+  /* ---------- 搜索：按相关度排序，而不是「命中就露出来」 ----------
+     用户的期待是「我打了什么字，下面就出现最相关的那条」。
+     打分顺序：标题 > 我挂的口语别名 > 所属分组名 > 正文。
+     整串匹配不上的（如「课表怎么导入」），退一步用相邻两字的覆盖率兜底。
+     英文另做一套：去掉 how/do/i 这类无意义词，词按整词匹配，不做字符二元组。 */
+  var STOP_ZH=['为什么','怎么办','怎么样','怎么','怎样','什么','如何','能不能','有没有','是不是','可以','请问','一下','的话',
+               '的','了','吗','呢','吧','啊','呀','我','你','他','她','这','那','在','是','有','要','会','和','与','个','把'];
+  var STOP_EN=['how','why','what','when','where','which','who','the','and','for','can','could','does','did','do','is','are','was',
+               'my','me','it','its','to','in','on','of','at','a','an','i','you','not','no','if','so','that','this','with','be','been'];
+  function normv(x){ return String(x==null?'':x).toLowerCase(); }
+  function isLatin(t){ return /^[\x00-\x7f]+$/.test(t); }
+  function splitQ(v){
+    var raw=normv(v).split(/[\s,，、。·;；:：?？!！"“”'‘’()（）\[\]【】\/\\|+]+/).filter(function(x){return x;});
+    var out=[];
+    raw.forEach(function(t){
+      if(isLatin(t)){
+        if(t.length<3||STOP_EN.indexOf(t)>=0) return;   // how / do / i 这类不参与
+      }
+      out.push(t);
     });
-    $$('.faqsec',sh).forEach(function(sec){
-      var vis=false;
-      $$('.faqitem',sec).forEach(function(x){ if(!x.hidden) vis=true; });
-      sec.hidden=!vis;
-    });
-    none.hidden=any;
-    if(v){
-      requestAnimationFrame(function(){
-        var first=null;
-        $$('.faqitem',sh).forEach(function(it){ if(!first&&!it.hidden) first=it; });
-        if(!first) return;
-        var y=0, n=first;
-        while(n&&n!==body){ y+=n.offsetTop; n=n.offsetParent; }
-        var hsEl=sh.querySelector('.hsearch');
-        var off=hsEl?hsEl.offsetHeight:0;
-        if(n===body) body.scrollTop=Math.max(0,y-off-2);
-      });
-    } else {
-      body.scrollTop=0;
+    return out.length? out : raw;                        // 全是无意义词时退回原样
+  }
+  function core(tok){
+    if(isLatin(tok)) return tok;
+    var t=tok;
+    STOP_ZH.forEach(function(w){ t=t.split(w).join(''); });
+    return t||tok;
+  }
+  function grams(str){
+    var out=[], seen={};
+    for(var i=0;i<str.length-1;i++){
+      var g=str.substr(i,2);
+      if(/[\x00-\x7f]/.test(g)) continue;                // 二元组只用于中文
+      if(!seen[g]){ seen[g]=1; out.push(g); }
     }
+    return out;
+  }
+  function escRe(t){ return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+  function has(hay,word){
+    if(isLatin(word)) return new RegExp('\\b'+escRe(word),'i').test(hay);
+    return hay.indexOf(word)>=0;
+  }
+  function mark(txt,words){
+    var out=esc(String(txt==null?'':txt));
+    var uniq={}, ws=[];
+    (words||[]).forEach(function(w){ if(w&&w.length&&!uniq[w]){ uniq[w]=1; ws.push(w); } });
+    ws.sort(function(a,b){ return b.length-a.length; });
+    if(!ws.length) return out;
+    var pat=ws.map(function(w){ return isLatin(w)? ('\\b'+escRe(w)) : escRe(w); }).join('|');
+    var re=new RegExp('('+pat+')','gi'), n=0;
+    return out.replace(re,function(m){ n++; return n<=12? '<mark>'+m+'</mark>' : m; });
+  }
+  function rate(qa,secName,cores){
+    var F=[{t:normv(qa[0]),w:120,k:'t'},
+           {t:normv(qa[2]||''),w:70,k:'k'},
+           {t:normv(secName),w:55,k:'s'},
+           {t:normv(qa[1]),w:30,k:'b'}];
+    var total=0, strict=0, hl=[];
+    cores.forEach(function(c){
+      var best=0;
+      F.forEach(function(f){
+        if(!has(f.t,c)) return;
+        var n=(isLatin(c)
+          ? (f.t.match(new RegExp('\\b'+escRe(c),'g'))||[]).length
+          : f.t.split(c).length-1);
+        var sc=f.w+Math.min(Math.max(n-1,0),4)*6;      // 出现得越多越相关，最多加 24
+        if(f.k==='t'&&f.t.replace(/[\s?？!！。.,]/g,'').length<=c.length+3) sc+=45;
+        if(f.t.indexOf(c)===0) sc+=6;
+        if(sc>best) best=sc;
+      });
+      if(best){ strict++; total+=best; hl.push(c); }
+    });
+    if(strict===cores.length&&cores.length) return {sc:total, loose:0, hl:hl};
+    var cjk=cores.filter(function(c){ return !isLatin(c); }).join('');
+    var gs=grams(cjk);
+    if(gs.length){
+      var hitc=0, sc2=0, gh=[];
+      gs.forEach(function(g){
+        var w=0;
+        F.forEach(function(f){
+          if(f.t.indexOf(g)<0) return;
+          var v=f.k==='t'?15:(f.k==='k'?10:(f.k==='s'?7:4));
+          if(v>w) w=v;
+        });
+        if(w){ hitc++; sc2+=w; gh.push(g); }
+      });
+      var cov=hitc/gs.length;
+      if(cov>=0.55) return {sc:Math.round(sc2*cov*10)/10, loose:1, hl:hl.concat(gh)};
+    }
+    return null;
+  }
+  function runSearch(v){
+    var cores=splitQ(v).map(core).filter(function(x){ return x; });
+    if(!cores.length) return null;
+    var out=[];
+    SRC.forEach(function(sec,si){
+      sec[1].forEach(function(qa,qi){
+        var r=rate(qa,sec[0],cores);
+        if(r) out.push({sec:sec[0],q:qa[0],a:qa[1],hl:r.hl,si:si,qi:qi,sc:r.sc,loose:r.loose});
+      });
+    });
+    out.sort(function(a,b){
+      return (a.loose-b.loose)||(b.sc-a.sc)||(a.si-b.si)||(a.qi-b.qi);
+    });
+    return {items:out, words:cores};
+  }
+  var SUG=(isEN()
+      ? ['grid step','widget','reminder','backup','focus','import','deadline','offline']
+      : ['课表','网格步长','精力','提醒','备份','小组件','导入','截止']);
+  var PAGE=15;                                   // 一次最多铺 15 条，再多点一下展开
+
+  function drawSuggest(){
+    if(!sug) return;
+    sug.innerHTML=SUG.map(function(w){
+      return '<button type="button" data-w="'+esc(w)+'">'+esc(w)+'</button>';
+    }).join('');
+    $$('#hSug button',sh).forEach(function(b){
+      b.addEventListener('click',function(){
+        q.value=b.getAttribute('data-w');
+        q.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+    });
+  }
+  drawSuggest();
+
+  function itemHTML(x,first){
+    return '<div class="faqitem'+(first?'':' more')+'"><div class="rsect">'+mark(x.sec,x.hl)+'</div>'+
+      '<div class="faqq">'+mark(x.q,x.hl)+'</div>'+
+      '<div class="faqa">'+mark(x.a,x.hl)+'</div></div>';
+  }
+  function paint(items,words,all){
+    var show=all? items : items.slice(0,PAGE);
+    var html='<div class="hresbar">'+(isEN()
+        ? items.length+' matches, most relevant first'
+        : '找到 '+items.length+' 条，最相关的在前')+'</div>'+
+      show.map(function(x,i){ return itemHTML(x,(!all&&i===0)); }).join('');
+    if(!all && items.length>PAGE){
+      html+='<button class="hmore" id="hMore">'+(isEN()
+        ? 'Show the other '+(items.length-PAGE)
+        : '还有 '+(items.length-PAGE)+' 条 · 全部展开')+'</button>';
+    }
+    res.innerHTML=html;
+    var mb=$('#hMore',sh);
+    if(mb) mb.addEventListener('click',function(){ paint(items,words,true); });
+    $$('.faqitem.more',res).forEach(function(it){
+      it.addEventListener('click',function(){ it.classList.toggle('open'); });
+    });
+  }
+
+  /* 中文输入法拼音还在上屏时（kebiao 这种），先别搜，不然一直闪「没找到」 */
+  var composing=false;
+  q.addEventListener('compositionstart',function(){ composing=true; });
+  q.addEventListener('compositionend',function(){
+    composing=false;
+    q.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  q.addEventListener('search',function(){                     // 点输入框里的 × 清空
+    if(!this.value){ list.hidden=false; res.hidden=true; none.hidden=true; res.innerHTML=''; body.scrollTop=0; }
+  });
+  q.addEventListener('input',function(){
+    if(composing) return;
+    var v=this.value.trim();
+    var r=runSearch(v);
+    if(!r){                                    // 清空：回到分组视图
+      list.hidden=false; res.hidden=true; none.hidden=true;
+      res.innerHTML=''; body.scrollTop=0; return;
+    }
+    list.hidden=true; res.hidden=false;
+    if(!r.items.length){
+      res.innerHTML=''; none.hidden=false; body.scrollTop=0; return;
+    }
+    none.hidden=true;
+    paint(r.items,r.words,false);
+    body.scrollTop=0;
   });
   body.addEventListener('scroll',function(){ topBtn.hidden=body.scrollTop<40; });
   topBtn.addEventListener('click',function(){ body.scrollTo({top:0,behavior:'smooth'}); });
@@ -10002,25 +10342,31 @@ function openSettings(){
     '<div class="sh-h"><button class="tb" id="sClose">'+tr('Закрыть')+'</button><div class="t">'+UIx('setTitle')+'</div><span class="tb r"></span></div>'+
     '<div class="sh-b">'+
       '<div class="hint">'+tr('Тема')+'</div>'+
+      '<div class="hintd">'+T('跟随系统，或者固定成浅色 / 深色','Follow the system, or pin light / dark')+'</div>'+
       '<div class="seg" id="sTheme">'+
         ['auto','light','dark'].map(function(k,i){return '<button data-k="'+k+'" class="'+(st.theme===k?'on':'')+'">'+[tr('Авто'),tr('Светлая'),tr('Тёмная')][i]+'</button>';}).join('')+'</div>'+
       '<div class="hint">'+tr('Язык')+'</div>'+
+      '<div class="hintd">'+T('切完要重启应用才会生效','Takes effect after the app restarts')+'</div>'+
       '<div class="chips" id="sLang">'+LANGS.map(function(x){
         return '<button data-l="'+x[0]+'" class="'+(LANG===x[0]?'on':'')+'">'+x[1]+'</button>';
       }).join('')+'</div>'+
       '<div class="hint">'+tr('Цвет')+'</div>'+
+      '<div class="hintd">'+T('按钮、高亮和进度条用的强调色','Accent colour for buttons, highlights and the progress bar')+'</div>'+
       '<div class="swatches" id="sAcc">'+ACCENTS.map(function(a){
         return '<button class="sw-c'+((st.accent||'green')===a[0]?' on':'')+'" data-a="'+a[0]+'" style="--c:'+a[2]+'" aria-label="'+a[1]+'" title="'+a[1]+'"></button>';
       }).join('')+'</div>'+
       '<div class="hint">'+tr('Границы дня')+'</div>'+
+      '<div class="hintd">'+T('时间轴从几点画到几点；超出范围的事会贴边显示','Where each day starts and ends on the timeline; anything outside is pinned to the edge')+'</div>'+
       '<div class="card">'+
         '<div class="row"><span class="lbl">'+tr('Начало дня')+'</span><div class="stp"><button data-a="ds-">−</button><span class="v" id="vDs"></span><button data-a="ds+">+</button></div></div>'+
         '<div class="row"><span class="lbl">'+tr('Конец дня')+'</span><div class="stp"><button data-a="de-">−</button><span class="v" id="vDe"></span><button data-a="de+">+</button></div></div>'+
         '<div class="row"><span class="lbl">'+tr('Масштаб шкалы')+'</span><div class="stp"><button data-a="h-">−</button><span class="v" id="vH"></span><button data-a="h+">+</button></div></div>'+
       '</div>'+
       '<div class="hint">'+tr('Шаг сетки')+'</div>'+
+      '<div class="hintd">'+T('在日程的时间轴里按住卡片上下拖改时间、拖下边缘改时长，松手时按这个粒度对齐；5 分钟最细','In Day \u2192 Timeline, drag a block to change its time or drag its bottom edge to change length; it snaps to this step on release. 5 min is the finest')+'</div>'+
       '<div class="seg" id="sSnap">'+[5,10,15,30].map(function(m){return '<button data-m="'+m+'" class="'+(st.snap===m?'on':'')+'">'+m+' '+tr('мин')+'</button>';}).join('')+'</div>'+
       '<div class="hint">'+UIx('secCourse')+'</div>'+
+      '<div class="hintd">'+T('导入 .xlsx 后这里显示门数；「第几周」由开学日期推算','Import an .xlsx to fill this in; the week number is counted from the term start date')+'</div>'+
       '<div class="card">'+
         '<div class="row"><span class="lbl">'+UIx('rowShowCourse')+'</span><label class="sw"><input type="checkbox" id="sCourseOn"'+(st.showCourse!==false?' checked':'')+'><i></i></label></div>'+
         '<div class="row"><span class="lbl">'+UIx('rowTermStart')+'</span><input type="date" id="sTermStart"></div>'+
@@ -10031,9 +10377,10 @@ function openSettings(){
       '</div>'+
       '<div class="hint">'+UIx('hintTerm')+'</div>'+
       '<div class="card"><div class="row"><span class="lbl lk">'+UIx('rowWidget')+'</span><span class="lbl vv" id="sWidgetState" style="color:var(--text-3);font-size:12.5px">—</span></div></div>'+
-      '<div class="hint">'+UIx('hintWidget')+'</div>'+
-      '<div class="hint" style="color:#B4736B;margin-top:-2px">'+UIx('warnWidget')+'</div>'+
+      '<div class="hintd">'+UIx('hintWidget')+'</div>'+
+      '<div class="hintd" style="color:#B4736B">'+UIx('warnWidget')+'</div>'+
       '<div class="hint">'+UIx('secRemind')+'</div>'+
+      '<div class="hintd">'+T('到点靠系统通知提醒，通知权限没开就不会响','Reminders come from system notifications — nothing rings while permission is off')+'</div>'+
       '<div class="card">'+
         '<div class="row"><span class="lbl">'+UIx('rowNotify')+'</span><label class="sw"><input type="checkbox" id="sNotify"><i></i></label></div>'+
         '<div class="row" id="nvEntry" style="cursor:pointer"><span class="lbl">'+UIx('nvTitle')+'</span>'+
@@ -10041,15 +10388,17 @@ function openSettings(){
       '</div>'+
       '<div class="hint">'+UIx('hintNotify')+'</div>'+
       '<div class="hint">'+tr('Инструменты')+'</div>'+
+      '<div class="hintd">'+T('把一段时间里堆着的任务重新排开','Re-spread a pile of tasks across a period')+'</div>'+
       '<div class="card"><div class="row"><span class="lbl">'+tr('Разгрузить дела за период')+'</span>'+
         '<button class="tb r" id="sUnload">'+tr('Открыть')+'</button></div></div>'+
       '<div class="hint">'+UIx('secData')+'</div>'+
+      '<div class="hintd">'+T('备份只留在本机或你选的文件里，不上传','Backups stay on this device or in the file you pick — never uploaded')+'</div>'+
       '<div class="card">'+
         '<div class="row"><span class="lbl">'+(window.AndroidBridge?UIx('rowExport'):(isEN()?'Export backup (save to Files)':'导出备份（存到「文件」）'))+'</span><button class="tb r" id="sExpFile">'+UIx('btnExport')+'</button></div>'+
         '<div class="row"><span class="lbl">'+(isEN()?'Add to Calendar':'导出到系统日历')+'</span><button class="tb r" id="sExpICS">'+(isEN()?'Export':'导出')+'</button></div>'+
-        '<div class="hint" style="padding:0 2px 6px">'+(isEN()
-          ? 'iPhone web version cannot ring in the background. Export, open the file, import into Calendar — the system will then remind you on time. Re-export after you change tasks.'
-          : 'iPhone 网页版没有后台提醒。导出后点开文件、导入「日历」，之后由系统准时叫你。改了任务要重新导一次。')+'</div>'+
+        '<div class="hintd" style="padding:0 2px 10px">'+(isEN()
+          ? 'For the iPhone web app, which cannot ring in the background: import the file into Calendar once, and the system reminds you on time.'
+          : '主要给 iPhone 网页版用（那里没有后台提醒）：把文件导入「日历」，之后由系统提醒。')+'</div>'+
         '<div class="row"><span class="lbl">'+UIx('rowRestore')+'</span><button class="tb r" id="sImpFile">'+UIx('btnChoose')+'</button></div>'+
         '<input type="file" id="sImpFileInput" accept=".json,application/json,text/plain" style="display:none">'+
         '<div class="row" id="bkAutoLine" style="cursor:pointer">'+
@@ -10921,8 +11270,9 @@ function setView(v){
   if(S.view==='day'&&v!=='day'){ var __w=$('#tlwrap'); if(__w&&__w.clientHeight) tlTopSet(__w.scrollTop); }   // 走之前把位置钉住
   if(S.view==='note'&&v!=='note'&&noteId){ flushNote(); }
   S.view=v;
-  ['today','day','list','notes','note','arch'].forEach(function(k){ $('#v-'+k).classList.toggle('on',v===k); });
-  $('#fab').hidden=(v==='arch'||v==='note');
+  ['today','day','list','notes','note','arch','grid'].forEach(function(k){ $('#v-'+k).classList.toggle('on',v===k); });
+  $('#fab').hidden=(v==='arch'||v==='note'||v==='grid');
+  document.body.classList.toggle('grid-mode', v==='grid');   /* 课表模块要藏掉日期条和截止提示，纯看图 */
   $('#nToolbar').hidden=(v!=='note');
   document.body.classList.toggle('note-open', v==='note');
   if(v!=='note'){ closeFmt(); }
@@ -10932,17 +11282,17 @@ function setView(v){
     setTimeout(applyTlTop,60);
     if(window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(applyTlTop); });
   }
+  if(v==='grid'){ try{ renderGrid(); }catch(e){} }
 }
 function setMode(m){
+  /* 课表已经是底部独立模块了，老的存档里可能还留着 mode='grid'，读出来直接归到时间轴 */
+  if(m==='grid') m='scale';
   S.settings.mode=m; save();
   $('#tlwrap').hidden=(m!=='scale');
   $('#daylist').hidden=(m!=='list');
-  $('#gridwrap').hidden=(m!=='grid');
-  document.body.classList.toggle('grid-mode', m==='grid');
   $$('#modeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});
   if(m==='scale'){ setTimeout(applyTlTop,60); }   // 切回时间轴：还记得上次停在哪就停在哪
-  if(m==='grid'){ renderGrid(); }
-  try{ renderHead(); }catch(e){}   // 顶部标题在课表里显示周次、在别的模式显示日期，切换时要立刻换过来
+  try{ renderHead(); }catch(e){}
 }
 
 /* ================= 课表纵览 =================
@@ -10969,12 +11319,12 @@ function dateOfWeek(wk,wd){
   return addDays(st,(wk-1)*7+wd);
 }
 /* 切上下周：按钮、左右滑动、键盘方向键都走这里 */
-function gridShift(dir){
+function gridShift(dir, fromPx){
   var maxW=gridMaxWeek();
   var n=GRID_WEEK+dir;
   if(n<1||n>maxW) return;
   GRID_WEEK=n;
-  renderGrid(dir);
+  renderGrid(dir, fromPx);
   var gs=$('#gscroll'); if(gs) gs.scrollTop=0;
 }
 /* 切周 = 轨道横向平移一格。
@@ -10982,7 +11332,7 @@ function gridShift(dir){
    上一周：轨道排成 [新的][旧的]，从 -100% 平移到 0
    平移过程中两格并排露出来，就是"左半 + 右半"的中间态。 */
 var __gSliding=false;
-function gridSlide(newEl, dir){
+function gridSlide(newEl, dir, fromPx){
   var track=$('#gtrack'); if(!track) return;
   var oldEl=null;
   var kids=track.querySelectorAll('.gg');
@@ -10994,11 +11344,13 @@ function gridSlide(newEl, dir){
     track.style.transform='translateX(0)';
     return;
   }
-  if(dir>0){ track.appendChild(newEl);      track.style.transform='translateX(0)'; }
-  else     { track.insertBefore(newEl, oldEl); track.style.transform='translateX(-100%)'; }
+  /* 手指已经拖了一段的话，就从那个位置起滑，不会先弹回原位再动 */
+  var f=fromPx||0;
+  if(dir>0){ track.appendChild(newEl);      track.style.transform='translateX('+f+'px)'; }
+  else     { track.insertBefore(newEl, oldEl); track.style.transform='translateX(calc(-100% + '+f+'px))'; }
   void track.offsetWidth;                   // 强制重排，连续切周时动画才会重播
 
-  track.style.transition='transform .30s cubic-bezier(.25,.8,.3,1)';
+  track.style.transition='transform .26s cubic-bezier(.22,.85,.3,1)';
   track.style.transform=(dir>0)?'translateX(-100%)':'translateX(0)';
 
   __gSliding=true;
@@ -11011,7 +11363,7 @@ function gridSlide(newEl, dir){
     __gSliding=false;
   }
   newEl.addEventListener('transitionend', fin);
-  setTimeout(fin, 420);                     // 兜底，transitionend 偶尔不触发
+  setTimeout(fin, 340);                     // 兜底，transitionend 偶尔不触发
 }
 function bindGridCards(root){
   $$('.gc.has',root).forEach(function(el){
@@ -11021,8 +11373,29 @@ function bindGridCards(root){
     });
   });
 }
-function renderGrid(animDir){
-  var box=$('#gridwrap'); if(!box||box.hidden) return;
+/* 一屏固定放 8 节：行高 = （可视高度 - 表头）/ 8。
+   以前用 1fr 均分，节次多的课表（比如 12 节）每行只剩 58px，
+   第 8 节停在屏幕中间，完全看不清。现在固定按 8 节算，
+   多出来的节次往下滚，不抢前 8 节的地方。 */
+function fitGridRows(el){
+  var sc=$('#gscroll');
+  var visH=sc?sc.clientHeight:0;
+  if(visH<260) return;                      // 还没布局好，等下一帧
+  var head=clampPx(42,10.5,50);
+  var h=Math.max(46,Math.floor((visH-head-8)/8));
+  /* 设在轨道（.gtrack）上，不是设在当前那一片 .gg 上：
+     切周时会新建一片 .gg 做平移，新片拿不到变量就会掉回默认行高——
+     表现就是「滑几次周，行高又变回原来那种小格子」。 */
+  var tr=$('#gtrack');
+  if(tr) tr.style.setProperty('--rowh',h+'px');
+  if(el) el.style.setProperty('--rowh',h+'px');
+}
+function clampPx(min,vw,max){ return Math.min(max,Math.max(min,window.innerWidth*vw/100)); }
+function renderGrid(animDir, fromPx){
+  var box=$('#gridwrap'); if(!box) return;
+  /* 课表现在只在它自己那个模块里画，别的页面不用白跑一遍 */
+  var host=$('#v-grid');
+  if(host && !host.classList.contains('on') && !animDir) return;
   if(__gSliding) return;                    // 平移进行中不重绘，免得把轨道打断
   var track=$('#gtrack'), title=$('#gwTitle');
   if(!track) return;
@@ -11038,6 +11411,17 @@ function renderGrid(animDir){
   var curWk=termWeekOf(todayISO());
   title.innerHTML=(isEN()?'Week ':'第 ')+GRID_WEEK+(isEN()?'':' 周')+
     (GRID_WEEK===curWk?(isEN()?'<em>this week</em>':'<em>本周</em>'):'');
+  /* 周次下面补一行今天的日期，跟参考图一样：不用退出去看今天是几号 */
+  var gd=$('#gwDate');
+  if(gd){
+    var td0=new Date();
+    var wdCN=['日','一','二','三','四','五','六'][td0.getDay()];
+    var wdEN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][td0.getDay()];
+    var moEN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][td0.getMonth()];
+    gd.textContent=isEN()
+      ? (moEN+' '+td0.getDate()+', '+wdEN)
+      : ((td0.getMonth()+1)+'月'+td0.getDate()+'日 周'+wdCN);
+  }
   $('#gwPrev').disabled=(GRID_WEEK<=1);
   $('#gwNext').disabled=(GRID_WEEK>=maxW);
   var gtoday=$('#gwToday');
@@ -11083,35 +11467,44 @@ function renderGrid(animDir){
     h+='<div class="gh'+(wd===todayWd&&GRID_WEEK===curWk?' today':'')+'" style="grid-row:1;grid-column:'+(wd+2)+'">'+
        '<span>'+wdNames[wd]+'</span><em>'+dTxt+'</em></div>';
   }
-  // 节次行 + 空格（节次号 + 上课时间 + 下课时间）
+  // 节次列：每一小节一行（节次号 + 上/下课时间）
   for(var j=1;j<=maxJ;j++){
     var p=periodOf(j);
     h+='<div class="gj" style="grid-row:'+(j+1)+';grid-column:1"><b>'+j+'</b>'+
        (p&&p.s!=null?'<span>'+hhmm(p.s)+'</span>':'')+
        (p&&p.e!=null?'<span>'+hhmm(p.e)+'</span>':'')+'</div>';
+  }
+  // 空格：两小节合成一大格，不会碎成一片
+  var bigN=Math.ceil(maxJ/2);
+  for(var b=1;b<=bigN;b++){
+    var r0=(b-1)*2+2, spanR=Math.min(2, maxJ-(b-1)*2);
     for(var w2=0;w2<7;w2++){
-      h+='<div class="gc" style="grid-row:'+(j+1)+';grid-column:'+(w2+2)+'"></div>';
+      h+='<div class="gc" style="grid-row:'+r0+' / span '+spanR+';grid-column:'+(w2+2)+'"></div>';
     }
   }
   // 课程块：跨 j1..j2 行
+  /* 课程块按单节行展开：j1 行到 j2 行，两节连上就是一块跨两行的大块 */
   list.forEach(function(c){
-    var span=c.j2-c.j1+1;
     var extra='';
-    if(span>0){
-      var k0=c.wd+'_'+c.j1;
-      if((cellCnt[k0]||0)>1) extra='<span class="more">+'+(cellCnt[k0]-1)+'</span>';
-    }
+    var k0=c.wd+'_'+c.j1;
+    if((cellCnt[k0]||0)>1) extra='<span class="more">+'+(cellCnt[k0]-1)+'</span>';
     h+='<div class="gc has" data-cid="'+c.id+'" style="grid-row:'+(c.j1+1)+' / '+(c.j2+2)+
-       ';grid-column:'+(c.wd+2)+';background:'+c.color+'">'+
+       ';grid-column:'+(c.wd+2)+';background-color:'+c.color+'">'+
        '<div class="n">'+esc(c.name)+'</div>'+
-       (c.place?'<div class="p">'+esc(c.place)+'</div>':'')+extra+'</div>';
+       (c.place?'<div class="p">@'+esc(c.place)+'</div>':'')+
+       /* 课名超过 6 个字时不再显示老师：块就 50px 宽，课名本身要占三四行，
+          再加一行老师会挤成一团，不如只留课名和教室 */
+       (c.teacher&&c.j2>c.j1&&String(c.name||'').length<=6?'<div class="t">'+esc(c.teacher)+'</div>':'')+extra+'</div>';
   });
+  fitGridRows(host);
+  /* 首帧布局还没算完时高度为 0，下一帧再补一次 */
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ try{ fitGridRows($('#gtrack').querySelector('.gg')); }catch(e){} });
   if(animDir){
     var newEl=document.createElement('div');
     newEl.className='gg';
     newEl.innerHTML=h;
     bindGridCards(newEl);
-    gridSlide(newEl, animDir);
+    gridSlide(newEl, animDir, fromPx);
   }else{
     host.innerHTML=h;
     bindGridCards(host);
@@ -11168,6 +11561,13 @@ function ensureVisibleTasks(tries){
 }
 
 $$('.tab').forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.view);});});
+/* 归档不再是底部模块，改成任务页右上角的一个入口 */
+(function(){
+  var ba=$('#bArch');
+  if(ba) ba.addEventListener('click',function(){ setView('arch'); });
+  var bb=$('#bArchBack');
+  if(bb) bb.addEventListener('click',function(){ setView('list'); });
+})();
 $('#modeSeg').addEventListener('click',function(e){
   var b=e.target.closest('button'); if(b) setMode(b.dataset.m);
 });
@@ -11219,15 +11619,59 @@ function bindSwipe(el, fn){
   el.addEventListener('touchend',function(e){
     if(!on)return;on=false;
     var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-    if(Math.abs(dx)>62&&Math.abs(dx)>Math.abs(dy)*2){ fn(dx<0?1:-1); }
+    if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.5){ fn(dx<0?1:-1); }
   },{passive:true});
 }
 (function(){
   function daySlide(dir){ goDay(addDays(S.date,dir)); }
   bindSwipe($('#tlwrap'),  daySlide);   // 时间轴
   bindSwipe($('#daylist'), daySlide);   // 列表模式
-  bindSwipe($('#gscroll'), function(dir){ gridShift(dir); });   // 课表：切周
+  bindGridSwipe();   // 课表：切周（跟手拖动）
 })();
+
+/* 课表左右滑动：拖动时整张表跟着手指走，松手判断要不要翻到下一周。
+   原来只在 touchend 判一次，拖的过程画面纹丝不动，感觉「滑了没反应」；
+   阈值 62px 加 |dx|>|dy|*2 又太苛刻，斜着划一点就判不掉。 */
+function bindGridSwipe(){
+  var el=$('#gscroll'); if(!el) return;
+  try{ el.style.touchAction='pan-y'; }catch(e){}
+  var x0=0,y0=0,dx=0,active=false,horiz=false,w=1;
+  el.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1){ active=false; return; }
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY;
+    dx=0; active=true; horiz=false; w=el.clientWidth||1;
+  },{passive:true});
+  el.addEventListener('touchmove',function(e){
+    if(!active) return;
+    var ddx=e.touches[0].clientX-x0, ddy=e.touches[0].clientY-y0;
+    if(!horiz){
+      if(Math.abs(ddx)<7 && Math.abs(ddy)<7) return;            // 手指还没动够，先不判方向
+      if(Math.abs(ddy)>=Math.abs(ddx)){ active=false; return; } // 是在上下滚，交回给浏览器
+      horiz=true;
+    }
+    dx=ddx;
+    var t=$('#gtrack'); if(!t) return;
+    var edge=(GRID_WEEK<=1 && dx>0) || (GRID_WEEK>=gridMaxWeek() && dx<0);
+    t.style.transition='none';
+    t.style.transform='translateX('+(edge?dx*0.3:dx)+'px)';   // 到头了给一点阻尼，滑不动但有反馈
+  },{passive:true});
+  function end(){
+    if(!active) return;
+    active=false;
+    var t=$('#gtrack');
+    if(!horiz) return;
+    var th=Math.min(52, w*0.15);
+    if(Math.abs(dx)>th){
+      gridShift(dx<0?1:-1, dx);        // 从手指当前落点开始滑，不会先弹回原位
+    }else if(t){
+      t.style.transition='transform .18s ease-out';
+      t.style.transform='translateX(0)';
+    }
+    dx=0;
+  }
+  el.addEventListener('touchend',end,{passive:true});
+  el.addEventListener('touchcancel',end,{passive:true});
+}
 
 /* ---------- keyboard (desktop) ---------- */
 document.addEventListener('keydown',function(e){

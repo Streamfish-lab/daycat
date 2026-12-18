@@ -1300,6 +1300,37 @@ if(updLatest&&+updLatest.code>VCODE){ 显示「X 可更新」 }
 1. **jsDelivr 对分支引用有缓存**，推完新的 `version.json`，可能要等几分钟（最坏几小时）才生效。刚推完就点检查，读到旧值，会显示「已是最新」——这种情况下无法区分是「真的最新」还是「读到缓存」。
 2. 想主动验证「发现新版本」这条路径，最稳的办法是临时把 `version.json` 的 `code` 改成一个很大的数（比如 999）推上去，点检查，应该弹「v9.9.9 可更新」；验完再改回来。这样验证的是判断和弹窗，不依赖版本号是否刚好错开。
 
+## 2.1.10 – 2.1.37 · 2026 年 12 月（外观与体验的一轮打磨）
+
+这一段没有动任务模型，几乎全在「颜色、过渡、设置和文案」上打转，但踩的坑不少，按主题记。
+
+**主题切换：从「两套变量硬切」到「一条时间线」**
+
+- 页面换色靠 `data-theme` 切 CSS 变量，加 `html.theme-fade` 给 `body *` 统一挂 `.28s ease` 的颜色过渡（含伪元素 `::before/::after`）；`applyTheme()` 只在明暗/主题真的变化时才挂，首次渲染不挂。
+- 状态栏原先用原生 `setStatusBarColor` 逐帧改色：先 ValueAnimator（会被系统「动画时长缩放 / 关闭动画」改速），再自绘 280ms 循环，仍和页面差半拍，最后定位到页面 `.app`/`#v-grid` 本身没有过渡、以及原生与 CSS 各走各的。**最终方案**：窗口铺到状态栏后、状态栏透明，新增 `Bridge.statusBarHeight()` → 页面 `--st`，状态栏那块就是页面自己的背景，同一条 CSS 过渡；底栏保留原生。
+- 渐变 / 遮罩类颜色（`.dogcard` 两块 radial-gradient、`.hsearch::after`、`.ddlwrap::after`）不能 transition：试过 `@property --mosswash/--tanwash`，要较新 WebView，不生效时仍瞬变；改成「纯色 `background-color` + `mask-image` 渐变遮罩」后，颜色走普通过渡，所有 WebView 都一致。`.dogcard` 加一层 `.dwash`（`z-index:-1`，父级 `isolation:isolate`）。
+- `theme-fade` 的 `body *{transition:…!important}` 会盖掉太阳/月亮图标自己的 `transform .45s / opacity .28s`，需单独一条例外规则保留旋转动画。
+- 主题按钮切换时 `save()` 推迟 40ms，让渐变那一帧先画出来。
+
+**雾蓝主题与解锁**
+
+- 第 4 个主题 `data-theme="wake"`：整套冷调变量（`--surface:#F5F7FD`、`--mosswash/--tanwash` 冷色等），各处 `@media (prefers-color-scheme:dark)` 加 `:not([data-theme="wake"])`。
+- 完成 30 件解锁：`S.settings.mistSeen` 以「任务 id@完成日期」为键去重（周期任务每轮算一件，同一轮取消再勾不重复）；`mistInit()` 把升级前已完成的任务补记、已用雾蓝的直接视为解锁；设置里 `.mstrow` 进度条 / `.mstrow.ready` 就绪条、跨 30 件时的 toast「去看看」、`mistFx()` 整屏雾蓝 + 「已解锁」动效；长按版本号 2.5 秒重置解锁状态（进度保留）的彩蛋 `bindMistReset()`。
+- 桌面小组件 `WidgetProvider` 从两档 `dark` 改为 `style 0/1/2`（浅/深/雾蓝），雾蓝用冷白底 `#F5F7FD` + 冷白淡彩课程块。
+
+**课表外观**
+
+- 课表页左上角调色板（`.gskin`），共 5 种：`solid` / `paper` / `ink` / `sticky` / `wake`；颜色通过 `--cc / --cc-l / --cc-d / --cc-wake / --cc-waked` 注入，`wakeTint()` 转 HSL 做粉彩（浅 L=.64、深 L=.42）。
+
+**其它**
+
+- 系统 `confirm()` 换成 `appConfirm()`（`.cfmbd/.cfmbox`，Promise，跟主题变色；返回键 `cfmDismiss()` 只关弹窗不替你选）；全文件 `confirm(` 归零。
+- 全局快捷键（1/2/3/4、t、n、v）在 `S.view==='note'` 时整页屏蔽，修了笔记正文里打数字跳页。
+- 笔记：手动保存（`noteDirty` + `closeNote()` 确认）、多条置顶（`.npinbtn`）、`cleanHTML()` 的 unwrap 只对 `FONT` 生效修换行丢失。
+- 两个同名全局 `copyText` 后一个覆盖前一个，导致「复制提示词」提示成「链接已复制」——后者改名 `copyLink`。
+- 设置页：`settingsTidy()` 把桌面小组件并入课表、时间轴折叠，其余保持原有平铺。
+- 常见疑问（中英各一份）随功能同步：雾蓝解锁、5 种课表外观、小组件跟随主题、笔记置顶等。
+
 # 附录 A · 构建链路
 
 不用 Gradle，手写脚本。一条命令出包：

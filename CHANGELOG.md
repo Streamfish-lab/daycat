@@ -3,6 +3,321 @@
      更新日志.md = 简明版，按阶段合并、只写用户能感觉到的变化（给用户看）。 -->
 # 更新记录 · Schedule
 
+## 2.1.37
+- 常见疑问（中英各一份）补齐这几版的新内容：
+  - 「主题、强调色、语言、默认页面」一条：改成「渐变换色」，补雾蓝解锁（完成 30 件 → 进度满 → 点一下点亮）、唤醒风外观、桌面小组件跟随主题；课表外观由 4 种改为 5 种（补「唤醒风」）；
+  - 关键词补 唤醒风 / 解锁 / 30 / 进度 / 点亮 / 小组件（英文补 wakeup / unlock / 30 / progress / widget）。
+- 文档：README 的功能与「最近的更新」按阶段重写并补主题解锁、5 种课表外观、笔记置顶、默认页面；更新日志把 2.1.10–2.1.37 合并成阶段简述；PRODUCT.md / DEVELOPMENT.md 同步补这一轮的内容。
+
+## 2.1.36
+- **小猫卡片洗色改成不依赖 `@property` 的做法**：上一版用 `@property --mosswash/--tanwash` 让渐变里的变量插值，但 @property 要较新的 WebView，不生效时两块渐变仍然瞬变（深色下就是左上角先黑）。现在：
+  - `.dogcard` 底色只留 `var(--surface)`（background-color 自然过渡），另加一层 `<div class="dwash">`（`position:absolute; z-index:-1`，父级 `isolation:isolate`）；
+  - `.dwash::before` / `::after` 各自是「纯色 `background-color:var(--mosswash)/var(--tanwash)` + `radial-gradient` 遮罩（`mask-image`）」——遮罩是固定的黑/透明，颜色走 background-color，跟其它元素同一条 .28s ease 过渡，任何 WebView 都能渐变；删掉 @property 声明；
+  - 实测逐帧采样：`.app` 底色、卡片 surface、苔绿洗色三者同一进度（如 108/116/109）。
+- **恢复太阳/月亮旋转动画**：`theme-fade` 里 `body *{transition:… !important}` 把 `.td-hd .gear .ticon svg` 自己的 `transform .45s / opacity .28s` 盖掉了，图标改成瞬切；补一条例外规则让图标保留原过渡。
+- 主题切换时 `save()` 推迟 40ms（`#tdTheme` 与 `#sTheme` 两处），让这一帧先把渐变画起来，重活不再把渐变整体往后拖。
+
+## 2.1.35
+- **各模块右上角设置按钮统一美化**：
+  - 日程 / 任务 / 笔记 / 归档 页头里的圆形按钮原本是 `.ib`（34px、chip 灰底、2px 线宽），现在与「今天」页主题按钮同款：` .hd .ib ` 36px 白圆（`var(--surface)`）+ 1px `var(--sep)` 细边 + 柔影、图标 17px 线宽 1.7；雾蓝主题下柔影换冷调；
+  - 设置齿轮换成更干净的 6 齿圆角轮廓（Heroicons cog-6-tooth），替换 `tdSet` 与 `bSet1~bSet4` 五处（bSet1 原来那条 path 还带着一段手改坏的坐标，线条糊成一团）。
+- **修导入课表「让AI转」复制提示词时提示文案不对**：
+  - 根因：文件里有两个同名全局函数 `copyText`，后面那个（复制下载链接用、写死「链接已复制，可以发到电脑上下载」）把前面带文案参数的 `copyText(txt,okMsg,failMsg)` 覆盖了；
+  - 后面的改名 `copyLink`（#updCopy 调用处同步），带文案的 `copyText` 生效；`ciAiDone` 中文改为「提示词已复制，发给 AI 就行」，英文「Prompt copied — send it to your AI」；顺手去掉复制成功 toast 上那个无意义的「撤销」按钮。
+
+## 2.1.34
+- **桌面小组件跟随雾蓝主题**（`WidgetProvider`）：
+  - `update()` 里原来只有「深色 / 浅色」两档（wake 被当成浅色 → 白底暖字），改成三档 `style`：0 浅色 / 1 深色 / 2 雾蓝；
+  - 雾蓝配色：底色 `#F5F7FD`（同 `--surface`）、主文字 `#22283A`、次文字 `#76809C`；
+  - 课程色块：雾蓝下用 `blend(col, #F5F7FD, 0.66)` 做冷白淡彩、文字 `blend(col, #1E2438, 0.58)`，不再是偏暖的纯白兑色；
+  - `pushWidgetData()` 本来就带 `theme:S.settings.theme`（含 wake），切换主题 / 云雾蓝解锁后 `save()` 的防抖与 `mistUnlock()` 都会推一次，小组件会自己重画。
+
+## 2.1.33
+- **修主题切换时小猫卡片四角比中间先变黑**：`.dogcard` 的背景是两块 `radial-gradient(var(--mosswash)/var(--tanwash))`，CSS 的渐变（`background-image`）本身不能 transition，所以主题一换这两块（正好在左上角和右下角）是瞬变的，只有中间的 `var(--surface)` 在 280ms 里渐变，看着就是「四角先黑」。
+  - 用 `@property --mosswash / --tanwash { syntax:'<color>'; inherits:true; ... }` 把这两个洗色变量注册成可插值的颜色，`html.theme-fade` 上给它们加上同一条 `.28s ease` 过渡，渐变每帧用插值后的颜色重算，和底色同步；
+  - `theme-fade` 的 `*` 选择器原来只命中元素、不命中 `::before / ::after`，补上 `html.theme-fade body *::before/::after` 的颜色过渡（时间线的红点、日期小三角、卡片色条等伪元素也一起渐变）；
+  - `.hsearch::after`（帮助页搜索条底边渐隐）和 `.ddlwrap::after`（今天页底部渐隐）原来是 `linear-gradient(var(--surface)/var(--bg), transparent)`，同样不能过渡，改成「纯色背景 + `mask-image` 渐变遮罩」，颜色走 background-color 就能跟主题一起渐变。
+
+## 2.1.32
+- **状态栏改成「页面自己画」**：不再用原生 `setStatusBarColor` 去同步颜色，而是把窗口铺到状态栏后面、状态栏透明，状态栏那一块显示的就是页面 `html / body / .app` 的背景本身——
+  主题切换、切进唤醒风课表时它和页面走的是同一份 CSS 过渡，物理上不可能再出现「一截先变、一截后变」；
+  - `MainActivity.onCreate`：`FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS` + `setStatusBarColor(TRANSPARENT)` + `LAYOUT_STABLE | LAYOUT_FULLSCREEN`；根视图/WebView 初始底色按 `ui.barDark` 取值，`barPaint()` 里同步根视图底色，启动那一瞬也不会闪白；
+  - 新增 `Bridge.statusBarHeight()`（返回 dp），页面启动时写入 `--st`（CSS px）；`.hd / .nbar / .td-hd` 原本就用 `--st` 留白，这次补上课表页 `.gridwrap` 的 `padding-top:var(--st)`；
+  - 状态栏图标深浅仍由原生控制（按底色亮度在过渡中段翻转）；底部导航栏继续用自绘 280ms 循环上色。
+- 原因说明：前几版一直用原生 `setStatusBarColor` 逐帧改色，系统/ROM 对它的处理不受我们控制（ValueAnimator 会被动画缩放改速、逐帧调用也可能被系统合并成瞬变），所以总是和页面差半拍；改成透明后颜色只由页面一份来源决定。
+
+## 2.1.31
+- **状态栏变色动画改自绘，不再用 ValueAnimator**（`MainActivity` 里 `applySystemBars(int bg, boolean animate)` + `barStep` 逐帧循环）：
+  - 系统设置里的「动画时长缩放 0.5x / 关闭动画」会把 ValueAnimator 的时长一起缩放甚至变成 0，状态栏就比页面快或直接瞬跳——这是「课表那条已经好了，主题切换还是不同步」的原因（浅↔深对比大，更明显）；
+  - 现在用 `SystemClock.uptimeMillis()` 自己算进度：固定 280ms，同一条 `cubic-bezier(0.25,0.1,0.25,1)`（就是 CSS 的 ease，`barEase()` + `barBlend()` 逐通道混色），与页面 `theme-fade` 的 .28s ease 完全同一条时间线，不受系统动画设置影响；
+  - 图标（白/深）不再在开头立即翻转，而是按当前底色亮度（`lum<0.5`）在过渡走到一半以后才翻（`barPaint` → `setBarIcons`），不会出现开头一瞬间白图标压在浅底上；
+  - 中途再次切换（连点主题）：`barFrom` 取当前中间色、`barStep` 重排，仍然连贯。
+
+## 2.1.30
+- **状态栏 / 导航栏与页面背景过渡彻底对齐**（问题根源：页面里真正铺底色的 `.app` 与各 view 没有过渡，主题一换、或切进唤醒风课表时页面是瞬变的，只有原生状态栏在 280ms 里渐变）：
+  - `.app` 加上 `transition:background-color .28s ease`，作为整页唯一的「底色执行者」常驻渐变；
+  - `#v-today` 和唤醒风 `#v-grid` 的 `background` 改为 `transparent`（原来 `#v-grid` 显示瞬间就刷成 #DDE1F0，导致上半截状态栏还在渐变、下半截已经是蓝的）；
+  - `.tabbar` 也加上 `background-color .28s ease, border-color, box-shadow` 过渡，切到唤醒风课表时底栏和状态栏一起变；
+  - 主题切换：`applyTheme()` 在明暗 / 主题真的变化时给 `<html>` 挂 `theme-fade` 400ms，CSS 用 `html.theme-fade *{transition:background-color/color/border-color/fill/stroke/box-shadow .28s ease !important}` 让卡片、文字、边框、图标和底色同一条 280ms 曲线一起渐变（不是瞬切）；首次渲染不挂；
+  - Android `MainActivity`：状态栏 ValueAnimator 换 `PathInterpolator(0.25,0.1,0.25,1)`（跟 CSS 的 ease 同一条曲线，不再一条快一条慢）；`applySystemBars()` 无参版本（系统切深浅色 / 配置变化）改成 animate=true 不再瞬跳；`onConfigurationChanged` 额外回调 `window.__syncBar()` 让页面按当前页重新报一次底色。
+
+## 2.1.29
+- **设置页改回原来的平铺样式**（上一版整组折叠看着怪），只保留一处优化：
+  - 「桌面小组件」从独立一组并进「课表」卡片末尾（`.subcap` 小标题 + 原来的状态行和说明，DOM 里把卡片内容挪过去后删掉原来的标题和卡片）；
+  - 「时间轴」单独做成可折叠一组（`.sg[data-sg="tl"]`，默认收起，状态记在 `setOpen.tl`），其他组全部恢复原来的 `.sgh` + `.card` 平铺；
+  - `settingsGroup()` 换成 `settingsTidy()`，`openSettings()` 不再需要参数。
+- **彩蛋：长按「关于」里的版本号 2.5 秒 → 重置雾蓝解锁状态**（`bindMistReset`，只重置 `mistUnlocked/mistHinted`，已记录的完成进度保留），方便回到未解锁状态看效果；重置后下次启动或打开设置就会重新出现提示 / 就绪条 / 点亮动效。
+
+## 2.1.28
+- **设置页改成按组折叠**（`settingsGroup(sh)` 在打开设置后把现有的「小标题 + 卡片」重组成 `.sg` 分组）：
+  - 8 组：外观 / 时间轴 / 课表 / 桌面小组件 / 提醒 / 工具 / 数据备份 / 关于，每组一行可点的标题条（组名 + 一句说明 + 箭头），点一下展开再点收起；
+  - 默认只展开第一组「外观」，其余收起，打开设置基本一屏能看到底；展开状态记在 `S.settings.setOpen`，下次打开保持；
+  - 从雾蓝提示「去看看」进来时 `openSettings(0)` 会强制展开外观组并滚到顶部。
+- **已满足 30 件的老用户进来也有小惊喜**：`mistInit()` 发现未解锁但已满 30 件且没提示过时，1.8 秒后弹「已经完成 30 件事，雾蓝主题可以点亮了 · 去看看」，仍然要自己点一下才点亮；只提示一次。
+- **修「雾蓝」两个字被折断**：`.seg button` 加 `white-space:nowrap`，主题行里分段按钮的内边距略收（6px 10px），未解锁带小锁的单行显示不被截断。
+
+## 2.1.27
+- **雾蓝主题改成解锁制：累计完成 30 件事才能点亮**（只锁外观，任务、课表、笔记、提醒全都不动）：
+  - 计数 `S.settings.mistSeen`：键是「任务 id @ 完成那天的日期」。勾掉一条记一件；同一条取消再勾不重复（同一天同一个键）；每天 / 每周 / 每月的周期任务每一轮是新的一天，各算一件；老版本已经勾完的任务在 `mistInit()` 里按 `doneAt` 日期补记，完成过的事项不会因为清归档而掉进度（记录只增不减，除非清空所有数据）；
+  - 老用户（升级前已经勾完 ≥30 件，或正在用雾蓝）打开即满进度 / 直接视为已解锁；
+  - 设置 → 主题：未解锁时「雾蓝」按钮变灰带小锁（`.seg button.lk`），主题行改成上下两行，下面新增进度条 `.mstrow`（「雾蓝主题 · 完成 30 件事解锁」+ `12 / 30` + 蓝紫渐变细条）；点灰按钮提示「再完成 N 件事，就能点亮雾蓝主题」；
+  - 进度满：进度行变成可点的 `.mstrow.ready`（「雾蓝主题可以点亮了 · 点一下解锁」，accent 柔光 + 呼吸动画），雾蓝按钮变强调色（`.rdy`）；点它或点按钮即解锁；
+  - 解锁动效：整屏铺一层雾蓝底色 #DDE1F0 + 居中「雾蓝 / 已解锁」，约 0.3s 后真正切到雾蓝主题（`applyTheme` + `pushWidgetData`），2s 淡出；
+  - 做任务时不知不觉跨过 30：在完成动画之后 0.9s 弹一条 toast「已经完成 30 件事，雾蓝主题可以点亮了」+「去看看」按钮（直达设置），每条用户只提示一次（`mistHinted`）；
+  - `applyTheme()` 兜底：主题是 wake 但还没解锁时按 auto 渲染；
+  - FAQ 中英各加一条「雾蓝主题怎么解锁？」，顺手把「笔记怎么置顶」里已经删掉的「编辑页置顶按钮」说法修正。
+
+## 2.1.26
+- **应用内确认框 `appConfirm()`**，替换掉所有系统 `confirm()`（WebView 里系统弹窗会顶着一行「网址为 https://app.local 的网页显示」，又丑又像网页）：
+  - 新增 `.cfmbd / .cfmbox` 居中卡片 + 底部两个圆角按钮，全部用主题变量（`--surface / --text / --text-2 / --chip-2 / --accent / --red`），
+    浅色（暖白）、深色（深棕）、雾蓝（冷白）、自动跟随系统四种状态自动统一；深色下主按钮文字压深（#17140F）保证对比度；
+  - `appConfirm({title,msg,ok,cancel,danger}).then(ok=>…)` 返回 Promise，`danger` 用红色主按钮（清空类操作）；
+  - 笔记未保存提示改成：标题「还没保存」，按钮「不保存 / 保存」（中英双语），不再有长句和网址；
+  - 一并替换：归档删除单条、清空归档、恢复备份、清空所有课程、清空所有任务和设置（全文件 `confirm(` 计数归零）；
+  - 返回键：确认框开着时按返回只关掉弹窗（`cfmDismiss()`），不替你选、也不退出编辑页；关掉后仍在笔记里，可继续改。
+- **修一个笔记编辑页的坑**：全局键盘快捷键（1/2/3/4、t、n、v）原来只在 `input/textarea` 里屏蔽，笔记正文是 contenteditable，
+  打「10月:366」里的 1、3 会被当成切页快捷键直接跳走笔记；现在 `S.view==='note'` 时整页不响应这些快捷键。
+
+## 2.1.25
+- **笔记编辑改成手动保存**（原来 600ms 自动写盘，右上角却还有「保存」按钮，两者打架）：
+  - 去掉 `queueNote()` 里的 `setTimeout(flushNote, 600)`；`queueNote()` 只标 `noteDirty=true`、刷新顶部状态；
+  - `updNoteMeta()` 未保存时显示「· 未保存」，保存后「· 已保存」（1.6 秒后回到只有字数）；
+  - 「保存」按钮才调 `flushNote()` 写入 `S.notes` 并 `save()`；
+  - 离开编辑页（返回按钮 / 工具栏「完成」/ 系统返回键 → 统一走 `closeNote()`）：有未保存改动先 `confirm()`，
+    确定＝保存，取消＝放弃；空白草稿仍会被自动丢掉；
+  - `setView()` 离开 note 视图不再自动 `flushNote()`；工具栏「完成」只收键盘；「转为任务」直接读编辑框当前内容，不再顺手保存。
+- **去掉笔记编辑页顶部的「置顶 / 取消置顶」按钮**（`#nPin`、`syncNotePinBtn` 一并删掉）；
+  置顶仍在笔记列表卡片右上角图钉操作，可置顶多条。
+
+## 2.1.24
+- **笔记支持同时置顶多条**（数据本来就是每条各自 `pin`，这次把入口和状态做全）：
+  - 笔记列表：每张卡片右上角常驻图钉按钮 `.npinbtn`（原来只有已置顶才显示图标），点它切换这一条的置顶、再点取消，
+    不影响别的置顶笔记；置顶态 `.on` 用强调色 + `--accent-soft` 圆底。
+  - 笔记编辑页顶部新增「置顶 / 取消置顶」按钮 `#nPin`，`openNote()` 里用 `syncNotePinBtn()` 同步文字和颜色。
+  - 排序不变：置顶的都排最前，它们之间按最近修改，其余接后面。
+  - 顺手修：`togglePin()` 原来把 `notePinHit` 也写了，导致点完图钉 600ms 内点卡片会被当成"刚长按过"而不打开；
+    现在只有长按路径写 `notePinHit`。
+  - 常见疑问中英各加一条「笔记怎么置顶？能同时置顶多条吗？」。
+
+## 2.1.23
+- **雾蓝主题的「白」压一压**：`--surface` 从纯白 `#FFFFFF` 改成带蓝的冷白 `#F5F7FD`，`--surface-2` → `#EBEFF9`；
+  `--mosswash / --tanwash` 调深一档（`#E2E8F5 / #EAE6F3`），`--tabbar` 改 `rgba(240,244,253,.92)`。
+  卡片（`tcard / item / acard / ncard`）、人物卡 `.dogcard`、弹窗 `.sheet`（设置、常见疑问、任务编辑、日历）、
+  按钮 `.gear / .tabbar / .bubble` 都走 `var(--surface)`，一处改动全部跟着变，不再刺眼。
+  （非雾蓝主题不受影响：`--surface` 仍由各自的 `:root` 定义。）
+
+## 2.1.22
+- **雾蓝主题全面再去暖**（照着深浅色那样把卡片/配色一起换掉）：
+  - 精力条：`.e-bar i` 金色渐变 `#DCC39A→#B08F62` 换成蓝紫渐变 `#A8BCEA→#6C85C8`（低精力 `#E2A8A8→#C98185`），
+    指针 `#C08A4E` → `#7C93CE`，内阴影换冷调；`.e-note .plan` 棕灰 `#6B6152` → `#4D5675`、`.heavy` `#B87C3C` → `#A56B3A`；
+  - 阴影统一：`.dogcard / .tcard / .item / .tabbar / .bubble / .td-hd .gear / .finput / .langpick button` 的暖棕投影
+    `rgba(96,84,64,…)` 换成冷调 `rgba(34,46,86,…)`；`.tabbar` 底色改 `rgba(248,250,255,.9)`；`.faqitem mark` 高亮改蓝；
+  - JS 调色板按主题分冷调版：`TD_COLORS_W`（今天页任务卡左侧色条，原来橙棕/金/橄榄 → 青蓝/蓝紫/海蓝）、
+    `MARK_COLORS_W`（周期任务标记）、`PC_W`（日程分组色）、`MOODS_W`（情绪标签，摆烂灰改冷灰等）；
+    分别用 `tdColorOf(t)` / `periodMark` / `moodCol(i)` 取值。
+  - 优先级（高=橙 / 急=红）和「现在」红线属于语义色，保留原意，只把雾蓝里的橙红微微调冷（上一版已做）。
+- **唤醒风课程块别太浅**：`wakeTint` 浅色亮度 `L .70 → .64`，饱和度 `clamp(s*1.2+.08, .40, .68)`（原来 .42~.72 / L .70）。
+
+## 2.1.21
+- **新增第 4 个主题「雾蓝」**（设置 → 外观 → 主题：自动 / 浅色 / 深色 / 雾蓝）：
+  - 定位：冷调浅色，底色取课表「唤醒风」同一块 `#DDE1F0`；原来的「浅色」是偏暖米白 `#FAF8F3`，保持不变；
+  - CSS：新增 `:root[data-theme="wake"]` 一整套变量（surface 白、text `#22283A` / `#525C7A` / `#76809C`、
+    sep/grid/chip 用冷调 rgba(34,46,86,…)、donesoft `#DFE9EC`、mosswash/tanwash 也调冷）；head 首屏底色加 `html[data-theme="wake"]`；
+  - 把 6 处「系统深色才生效」的规则（`@media (prefers-color-scheme: dark)` 里的 `:root:not([data-theme="light"])`）
+    都加上 `:not([data-theme="wake"])`，否则系统深色时雾蓝会被覆盖成深色；
+  - JS：`applyTheme()` 里 `eff` 对 `wake` 按 `light` 算（`data-mode="light"`），`theme-color` 写 `#DDE1F0`；
+    `syncSystemBar()` 在雾蓝主题下全程给原生 `#DDE1F0` 底色；
+  - Java：`WidgetProvider` 里 `wake` 按浅色画桌面小组件；
+  - FAQ（中英）主题说明补上「雾蓝」并加搜索词（雾蓝 / 浅蓝 / 冷色 / mist blue）。
+
+## 2.1.20
+- 删掉「实体卡片」描述里被圈住的「现在这种：」（英文同步去掉了 "The current look: "）。
+- **唤醒风卡片配色还原**：之前直接用课程原色（L 42~54%），比 WakeUp 的粉彩（截图量到 L 64~80%、S 40~78%）深了一截。
+  新增 `wakeTint(hex, dark)`：课程色转 HSL，浅色 L 固定 70%、S = clamp(S*1.25+0.10, .42, .72)；深色 L 42%、S = clamp(S, .30, .55)。
+  结果写进 `--cc-wake / --cc-waked`，wake 外观的 `.gc.has` 用它们做底色（不再直接用 `--cc`）。
+  白字加 1px 淡阴影（rgba(16,28,62,.16)）提可读性，地点/老师透明度 .88 → .92。
+
+## 2.1.19
+- **修「笔记保存后换行全没了」**（歌词笔记被压成一整段）：
+  - 根因在 `cleanHTML()` 末尾那段：本来只想拆掉「颜色被取消后剩下的空 `<font>`」，写成了
+    `if(!keepColor && !keepAlign){ 展开子节点、删掉自己 }`——没限定标签，`div / p / b / i / br` 全被展开，
+    换行、粗体、斜体、`<br>` 全没了。现在限定 `if(tag==='FONT' && ...)`。
+  - 实测：编辑器 `第一行歌词<div>第二行歌词</div><div><br></div><div>第三行</div>` 保存 → 刷新 → 重开，
+    内容原样保留。（已经压平的旧笔记无法自动恢复。）
+- 唤醒风描述里删掉「（复刻 WakeUp）」。
+- **唤醒风与状态栏 / 底栏协调**（不加第 4 种主题，做成跟着课表页自动切）：
+  - CSS：`html.grid-mode[data-gskin="wake"]` 下把 html / body / `.app` 底色换成 `#DDE1F0`（深色 `#1A1E2B`），
+    `.tabbar` 改成半透明白（深色半透明深蓝），底栏不再露米白；
+  - JS：新增 `syncSystemBar(dark)`，课表页 + 唤醒风时调 `AndroidBridge.setSystemBarColor('#DDE1F0' / '#1A1E2B', dark)`，
+    其余情况回落到 `setSystemBar(dark)`；在 `applyTheme / setView / applyGridSkin` 里都调；
+  - Java：`Bridge.setSystemBarColor(String hex, boolean dark)` + `applySystemBars(int bg, boolean dark, boolean animate)` 重载。
+
+## 2.1.18
+- **课表外观按钮对齐 + 图标打磨**：
+  - `.gskin` 绝对定位的 `top:50%` 跟 flex 内容盒中心差 3px（`.gbar` 的 padding 是 2px / 8px），改 `calc(50% - 3px)`；
+    另加 `padding-bottom:2px`，让 SVG 与 `‹ ›` 字形的光学中心一致。实测 `#gSkin / #gwPrev / #gwNext` 的 cy 都是 20.9。
+  - 图标换成 Lucide 风格的调色板路径（4 个 r=1.2 的颜料点），线条顺滑、无断点/畸形。
+- **新课表外观「唤醒风」（wake）**：照用户给的 WakeUp 截图复刻：
+  - 底色：浅 `#DDE1F0`，深 `#1A1E2B`；
+  - 课程块：纯课程色 body + 1.5px 白描边 + 1.5px 内圈浅描边（`inset 0 0 0 1.5px rgba(255,255,255,.38)`），圆角 7px，白字左对齐，
+    空网格隐藏（`.gc` 透明无框），节次列数字改深色大字；
+  - 深色版描边降到 `.30 / .14`；外观选择面板加第 5 项（带缩略预览 `.gsk-pv.pv-wake`）。
+
+## 2.1.17
+- **新增「打开时的默认页面」**（设置 → 外观 → 打开时的默认页面）：五个模块（今天 / 日程 / 任务 / 笔记 / 课表）任选，默认「今天」。
+  - 存 `S.settings.startView`（`DEF` 补默认 `today`，`load()` 的 `Object.assign({},DEF,raw.settings)` 自动带到老数据）；
+  - 启动时 `setView(...)`：URL 参数 `?view=` 优先，其次 `S.settings.startView`，非法值回退 today；白名单补上 `grid`。
+- **新增「课表外观」4 种**（课表页左上角调色板按钮 `#gSkin` → 底部面板选择）：
+  - `solid` 实体卡片（默认，原样）；`paper` 纸质手账；`ink` 极简墨线；`sticky` 便签贴纸；
+  - 实现：`S.settings.gridStyle` + `html[data-gskin]`，CSS 覆盖 `.gc.has` 的内联底色（`!important` 吃 `--cc-l / --cc-d`）；
+    `renderGrid()` 给每个课程块加 `--cc / --cc-l / --cc-d`，`mixHex()` 把课程色按 86% / 78% 兑进纸色（浅 #FAF8F3 / 深 #211D16）；
+  - 选择面板里每项有缩略预览（`.gsk-pv.pv-*`）和说明；点选即时重绘 + 存盘，刷新后保持。
+- 常见疑问（中英）「主题、强调色、语言…」一条补上「打开时的默认页面」「课表外观」的解释和搜索词（搜「课表外观」「默认页面」都能命中）。
+
+## 2.1.16
+- **「自动」主题（跟随系统）查缺补漏**：
+  - 监听系统深浅色变化原来只绑了 `MediaQueryList.addEventListener`。iOS 13 及以下、旧 WebView 只有
+    `addListener` —— 这类设备选「自动」后系统切深浅色页面不会跟（只能重开）。现在两种都绑；
+  - `matchMedia('(prefers-color-scheme: dark)')` 提到全局 `mqDark` 保存引用，不再每次调用新建一个丢掉；
+  - `visibilitychange` 回到前台时补调一次 `applyTheme()`（后台期间系统切过深浅色、change 事件没送到也能纠正）；
+  - `applyTheme()` 里同步 `documentElement.style.colorScheme = eff` —— 原生控件（日期/时间选择、滚动条、输入框）
+    跟实际主题走；此前固定浅色 + 系统深色时，这些控件还是深色的；
+  - 今天页右上角快捷切深浅色的提示语走 `T()` 中英适配（原来英文界面也弹中文）。
+  - Java 侧 `applySystemBars(dark, true)` 在 `barTarget==bg` 时直接跳过，回前台这次调用不会打断正在跑的过渡。
+
+## 2.1.15
+- **修「浅色模式下状态栏还是黑的」**：`MainActivity.applySystemBars()` 只看系统的 `uiMode`（深色/浅色），
+  应用里选的主题它不知道。现在：
+  - Java：拆出 `applySystemBars(boolean dark)` 重载，`Bridge` 加 `setSystemBar(boolean dark)`（`runOnUiThread`）；
+  - JS：`applyTheme()` 末尾调 `nativeApp().setSystemBar(eff==='dark')`，应用里切主题状态栏/导航栏立刻跟着变
+    （浅色 #FAF8F3 + 深色图标，深色 #14120E + 浅色图标）。
+- **动画强度滑杆重做**：原生 `input[type=range]` 点轨道任意位置就会跳值，滑设置页时经常误触。
+  换成自己画的滑杆（`.fxs` 轨道 + `.fxs-t` 圆点）：
+  - 只有 `pointerdown` 落在圆点上才开始拖（`setPointerCapture`），轨道上点、划都不响应；
+  - 支持 PointerEvent（现代 WebView / iOS Safari）与 touch 两套，`touch-action` 保证正常上下滚动；
+  - 拖动中实时改 `fxScale`，松手 `save()` 并播一次预览。
+- **修「切换深浅色时，顶部状态栏和页面不同步」**：
+  - 根因一：页面背景有 `.28s` 的 CSS 过渡（`html,body{transition:background-color .28s}`），
+    原生状态栏却是瞬时换色，一边渐变一边瞬切。现在 Java 用 `ValueAnimator` + `ArgbEvaluator`
+    在 280ms 内把 `setStatusBarColor / setNavigationBarColor` 从当前色插到目标色，与 CSS 对齐；
+    图标深浅（`SYSTEM_UI_FLAG_LIGHT_STATUS_BAR / LIGHT_NAVIGATION_BAR`）仍立即切换。
+  - 根因二：`onConfigurationChanged` 调的 `applySystemBars()` 又按系统 `uiMode` 算深浅色——
+    在系统里切深浅色时会把状态栏改回系统色，而应用里选的是固定主题、页面没变。
+    现在 `setSystemBar()` 把最后一次主题写进 `SharedPreferences("ui").barDark`，
+    `applySystemBars()` 优先读它；`onCreate` 启动时也直接沿用上次的深浅色，不会先闪一下系统色。
+  - 无变化时不重设（记 `barTarget`），切强调色等重复调用 `applyTheme()` 不会打断正在跑的过渡。
+  - 顺带：`applyTheme()` 把 `theme-color` meta 直接写成目标底色（原来读 `getComputedStyle(body).backgroundColor`，
+    渐变途中取到的是过渡中间色，iOS Safari 地址栏会跟着歪）。
+
+## 2.1.14
+- **日程页的「完成情况」也排除跳过的周期任务**：`dayTaskList(iso)` 顶部加 `if(t.skip&&t.skip[iso]) return;` ——
+  日程页头部的进度条（`0 / N`）、副标题「N 个待办 · 完成 M 个」、`dayStat/dayRate/streak`、
+  点进度条打开的近 7 天统计，全部跟着 `dayTaskList` 走，一处改完全部一致。
+  实测：3 个周期任务今天全跳过 + 1 个普通任务 → 日程页 `0 / 1`，不再显示「0 / 4」。
+- README 顶部的课表截图换成实机截图（`docs/grid.png`，780×1716）。
+
+## 2.1.13
+- **修「周期任务跳过之后，今天页面还在」**：
+  - 根因一：`normalize()` 在加载时没有保留 `skip`（顺便 `ovr`「这一次改时间」也没保留）—— 每次重开 App 跳过就丢了。
+    现在按日期校验后原样保留。
+  - 根因二：`todayTasks()` / `anytimeOn()` 对「无时间的周期任务」和 list 里的日期任务没有查 `skip`；
+    `onDay()` 的 isSched 分支同样没查。全部补上。
+  - `planEnergy()` 顶部加 `if(t.skip&&t.skip[d]) return;` —— 跳过的今天不算计划精力；
+    `energyLeft()` / `energyOnDay()` 走 `todayTasks()`，自动排除。
+- **跳过之后还能找回来**：「任务」页（筛选 → 周期任务）里该条标出「今天已跳过」，
+  点开编辑弹窗会多一行「今天这一次已跳过 · 恢复这一次」。
+- 实测：跳过前 计划 −27 → 跳过后 −16（正好少掉那条 11 精力），刷新后仍不出现，
+  恢复后回到 −27、今天页重新出现。
+
+## 2.1.12
+- **修「点常见疑问弹出 `[object PointerEvent]`」**：`openHelp(presetQ)` 上轮加参数后，
+  首页那个按钮是 `addEventListener('click', openHelp)` 绑的，点击事件对象被当成了搜索词。
+  现在 `openHelp` 只认字符串参数，事件对象直接忽略。
+- **完成动画的性能优化**（查了 MDN《优化 canvas》和 web.dev 那套：只动 transform/opacity 走合成层、
+  离屏精灵 drawImage、取整坐标、质量降级）：
+  - **任务块的完成动画**：原来 `donePop` 关键帧里同时动画 `background` 和 `box-shadow`——
+    这两个每帧都要重绘（尤其 box-shadow 的大半径模糊），是「勾任务时卡一下」的主因。
+    现在只动 `transform: scale()`，外扩那一圈改成伪元素 `::after` 的 `opacity + transform` 动画。
+  - **设置里选完动画、关掉设置还卡**：`closeSheet()` 现在先 `fxStop()` 再隐藏画布；
+    动画播完自动把 `#cf` 设为 `display:none`，平时不占合成层。
+  - **星星 / 泡泡**：每颗星、每个泡泡的颜色是固定的，改成**离屏精灵**（画一次 64/96px 的小画布），
+    每帧只 `drawImage`；坐标 `Math.round` 取整（避免亚像素抗锯齿）；泡泡不再每帧拼 rgba 字符串。
+  - **彩带**：不绕中心旋转（去掉每粒子一次变换），用高度随 cos 收缩模拟翻转，直接 `fillRect`。
+  - **自动降级**：任何一帧超过 33ms 连续 4 次，就把粒子数砍掉 4 成，卡的时候自己退让。
+  - 实测 200% 强度下三种动画都是 16.7ms/帧（60fps）。
+
+## 2.1.11
+- **修「昨天勾掉的子任务，今天精力 95 不是 100」**：子任务原来只记 `done` 不记哪天，
+  新的一天 `energyLeft` 还会把它算进来。现在子任务多一个字段 `d`（完成日期 YYYY-MM-DD），
+  勾的时候写今天、取消清空；`energyLeft` / `energyOnDay` 都改走 `subDoneEnergyOn(t, iso)`，
+  只认 `d === 当天` 的那几项。老数据没有 `d` 的不算进今天（升级后当天精力回到 100）。
+- **画星星 / 泡泡卡顿的优化**：
+  - 画布分辨率从 `devicePixelRatio`(通常 2) 降到 1 —— 412×915 的屏每帧清屏面积从 82 万像素降到 38 万（1/4）；
+    画布尺寸只在真变时重设（每赋一次 `cv.width` 就重建整个位图）。
+  - 去掉每帧的 `ctx.save()/restore()` 与 `translate/rotate`：彩带的四个角自己算，星星的旋转直接算顶点。
+  - 预设颜色字符串（泡泡不再每帧拼 `rgba(...)` 字符串）。
+  - 粒子数：星星 26→18、泡泡 22→14、彩带 70→46（100% 强度下）。
+  - headless 实测平均帧间隔 16.7ms（60fps），无掉帧。
+- **新增「动画强度」**（设置 → 外观 → 完成动画下面）：50% ~ 200% 滑杆，默认 100%，
+  同时影响粒子数量、大小、飞散速度；松手存 `settings.fxScale` 并立刻预览一次。
+- **版本/WebView 信息移回「关于」卡片外面**（页面最底部居中），不再并进卡片里。
+
+## 2.1.10
+- **设置页重排**：以前每个模块只有一句「标题 + 说明 + 控件」，一屏塞六个标题，看不出谁跟谁是一组。
+  现在按组排（外观 / 时间轴 / 网格步长 / 课表 / 桌面小组件 / 提醒 / 工具 / 数据备份 / 关于）：
+  灰色小组名 → 圆角卡片 → 卡片下面一句说明。主题、语言、强调色并进同一张卡；
+  「桌面小组件」组的标题原来误用了「填第 1 周周一的日期」（hintTerm），现在归位到课表组的说明；
+  删除全部数据收进数据组末尾；常见疑问、检查更新归入「关于」。
+- **检查更新提示**：`正在检查…` → `正在检查…这需要一点时间`（网络慢要好几秒，免得用户以为没反应反复点）。
+- **子任务开始消耗精力**：一个任务的总精力（energyCost）在子任务之间平摊，余数从前往后一人多 1 点。
+  勾掉一个子任务就扣掉它那份；**全部勾完，这条任务自动完成**；反过来取消一个子任务，任务退回未完成。
+  整条任务直接勾完成时，子任务一并勾上（忘了勾子任务也能算）；取消也一样一起放开。
+- **子任务精力可自定义**：编辑任务时点子任务右边的数字就能改，其余没定的自动重新平分剩下的；
+  上限是「总精力减去别人已经定下的」；全部定完却合计不平时，差额补到最后一项。
+  数据存在子任务自己的 `e` 字段上，没设过的保持「跟随平摊」。
+- **子任务不用进详情才能勾**：任务页的卡片、日程列表、今天页卡片、任务详情页都会列出子任务，
+  点一下直接勾（「-7」这种数字就是这一项扣多少精力）。
+- 常见疑问和首次引导里「子任务不占精力」的说法同步改掉（中英各一份）。
+- **设置页第二轮整理（按实测反馈）**：说明文字不再作为组外的一段小字飘着，
+  全部收进对应那一行下面（`.row .lbl .rs`）；删掉 8 段 `.sgnote`；组间距收紧、行高收到 42px，
+  整页高度 2133 → 2027px；版本/WebView 信息收进「关于」卡片；通知检查底部的
+  「查看排查步骤」整行收进卡片。
+- **新增「完成动画」设置**（设置 → 外观）：彩带 / 星星 / 泡泡 / 关闭，默认彩带。
+  点一下选项立刻预览；存 `settings.doneAnim`。三种都画在同一张 `#cf` 画布上
+  （`playDoneFx` 分发 → confetti / fxStars / fxBubbles）；记住最后一次点屏坐标
+  `__lastTap`，没有明确坐标的调用从点击处放。
+- **子任务完成也播动画**：原来只有今天页整条勾完成有彩带；现在任务页、日程列表、
+  今天页、详情页里勾掉一个子任务都会在勾的位置放一次。选「关闭」就完全不播。
+- 常见疑问新增「完成动画有哪些？不想看怎么关？」（中英各一条），
+  并把「完成动画」挂进搜索别名。
+- **中英常见疑问对齐**：中文 66 条 / 10 组，英文原来 65 条 —— 课表组少了「作息一节一节填太慢」「列表里没有我的学校」「换了学校 / 换校区」3 条，已补英文；
+  另修一条历史坏结构（`How do I import my schedule?` 的正文错位到 `Can I see the whole semester` 那一条里，导致两题都读不通）。
+  现在两边逐组条数一致，并用脚本校验过每条都是 `[标题, 正文]` 的正常结构。
+- 设置页「已导入课程」的「N 门」改为右对齐（原来 `.lbl` 左对齐，挤在中间）；实测右边缘与同卡片其它行一致（382px）。
+- 通知检查底部的「收不到、不准时怎么排查」不再是打开常见疑问首页：`openHelp(presetQ)` 支持预置关键词，
+  点它直接跳到常见疑问并带出「通知不准时」的搜索结果（英文版预置 `came late`），首条就是
+  「到点了没响、通知不准时怎么办？」。
+
 ## 2.1.0
 - **课程块外观定稿**：采用「立体卡片」方案——上面提亮、下面压暗做出体积，
   外面一道落影让它浮在网格上。纯色太平、只加投影又发灰，两层叠起来才有实体感。

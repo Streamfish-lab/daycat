@@ -215,14 +215,16 @@ public class WidgetProvider extends AppWidgetProvider {
 
             boolean dark = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                     == Configuration.UI_MODE_NIGHT_YES;
+            int style = dark ? 1 : 0;   /* 0 浅色 / 1 深色 / 2 雾蓝 */
             JSONObject data = load(c);
             if (data != null) {
                 String th = data.optString("theme", "auto");
-                if ("dark".equals(th)) dark = true;
-                else if ("light".equals(th)) dark = false;
+                if ("dark".equals(th)) style = 1;
+                else if ("light".equals(th)) style = 0;
+                else if ("wake".equals(th)) style = 2;
             }
 
-            Bitmap bmp = draw(c, data, 250, stanH, dark, tier);
+            Bitmap bmp = draw(c, data, 250, stanH, style, tier);
 
             // 图写到文件里，再用 content:// 交给桌面：这样任意尺寸都不会撞上 1MB 上限
             String imgName = WidgetImageProvider.freshName(id);
@@ -297,7 +299,9 @@ public class WidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private static Bitmap draw(Context c, JSONObject d, int wDp, int hDp, boolean dark, int tier) {
+    private static Bitmap draw(Context c, JSONObject d, int wDp, int hDp, int style, int tier) {
+        boolean dark = (style == 1);
+        boolean wake = (style == 2);
         // 固定画布会被 fitXY 缩放到桌面实际大小，多画 1.7 倍像素保证放大后不糊
         float density = c.getResources().getDisplayMetrics().density * 1.7f;
         int W = Math.max(Math.round(wDp * density), 10);
@@ -317,9 +321,21 @@ public class WidgetProvider extends AppWidgetProvider {
         Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(bmp);
 
-        int bg = dark ? Color.parseColor("#16140F") : Color.parseColor("#FFFFFF");
-        int fg = dark ? Color.parseColor("#F2EDE3") : Color.parseColor("#24211C");
-        int sub = dark ? Color.parseColor("#8B8172") : Color.parseColor("#9AA0AE");
+        int bg, fg, sub;
+        if (wake) {
+            /* 雾蓝主题：冷白面 + 冷调墨色，和 App 里的 --surface / --text / --text-3 对齐 */
+            bg = Color.parseColor("#F5F7FD");
+            fg = Color.parseColor("#22283A");
+            sub = Color.parseColor("#76809C");
+        } else if (dark) {
+            bg = Color.parseColor("#16140F");
+            fg = Color.parseColor("#F2EDE3");
+            sub = Color.parseColor("#8B8172");
+        } else {
+            bg = Color.parseColor("#FFFFFF");
+            fg = Color.parseColor("#24211C");
+            sub = Color.parseColor("#9AA0AE");
+        }
 
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(bg);
@@ -459,8 +475,14 @@ public class WidgetProvider extends AppWidgetProvider {
                     float l = pad + wd * colW + dp(c, 1.5f);
                     float r = pad + (wd + 1) * colW - dp(c, 1.5f);
 
-                    int soft = dark ? blend(col, Color.BLACK, 0.72f) : blend(col, Color.WHITE, 0.72f);
-                    int tc = dark ? blend(col, Color.WHITE, 0.78f) : blend(col, Color.BLACK, 0.55f);
+                    int soft, tc;
+                    if (wake) {
+                        soft = blend(col, Color.parseColor("#F5F7FD"), 0.66f);
+                        tc = blend(col, Color.parseColor("#1E2438"), 0.58f);
+                    } else {
+                        soft = dark ? blend(col, Color.BLACK, 0.72f) : blend(col, Color.WHITE, 0.72f);
+                        tc = dark ? blend(col, Color.WHITE, 0.78f) : blend(col, Color.BLACK, 0.55f);
+                    }
 
                     Paint box = new Paint(Paint.ANTI_ALIAS_FLAG);
                     box.setColor(soft);

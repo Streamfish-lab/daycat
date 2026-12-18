@@ -28,6 +28,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -143,10 +144,33 @@ public class MainActivity extends Activity {
         });
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#FAF8F3"));
+        rootView = root;
+        boolean initDark = false;
+        try {
+            android.content.SharedPreferences sp0 = getSharedPreferences("ui", MODE_PRIVATE);
+            initDark = sp0.getBoolean("barDark", false);
+        } catch (Exception ignored) {
+        }
+        int initBg = Color.parseColor(initDark ? "#14120E" : "#FAF8F3");
+        root.setBackgroundColor(initBg);
+        try {
+            web.setBackgroundColor(initBg);
+        } catch (Exception ignored) {
+        }
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
+
+        /* 状态栏交给页面自己画：窗口铺到状态栏后面、状态栏透明，页面里的背景随 CSS 一起渐变，
+           从根上消除「原生状态栏和页面各变各的」。页面用 --st 留出状态栏高度。 */
+        if (Build.VERSION.SDK_INT >= 21) {
+            Window w0 = getWindow();
+            w0.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            w0.setStatusBarColor(Color.TRANSPARENT);
+            View dv0 = w0.getDecorView();
+            dv0.setSystemUiVisibility(dv0.getSystemUiVisibility()
+                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        }
 
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
@@ -314,6 +338,36 @@ public class MainActivity extends Activity {
 
     /** 提供「导出备份到微信/文件」等原生能力 */
     public class Bridge {
+        /* 状态栏高度（dp，也就是页面的 CSS px） */
+        @JavascriptInterface
+        public float statusBarHeight() {
+            try {
+                int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+                if (id > 0) {
+                    return getResources().getDimensionPixelSize(id) / getResources().getDisplayMetrics().density;
+                }
+            } catch (Exception ignored) {
+            }
+            return 0f;
+        }
+
+        @JavascriptInterface
+        public void setSystemBar(final boolean dark) {
+            try {
+                getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("barDark", dark).apply();
+            } catch (Exception ignored) {
+            }
+            runOnUiThread(new Runnable() { public void run() { applySystemBars(dark, true); } });
+        }
+
+        /* 自定义状态栏/导航栏底色（课表页「唤醒风」外观时页面给 #DDE1F0 / #1A1E2B，跟页面保持一致） */
+        @JavascriptInterface
+        public void setSystemBarColor(final String hex, final boolean dark) {
+            final int c;
+            try { c = Color.parseColor(hex); } catch (Exception e) { return; }
+            runOnUiThread(new Runnable() { public void run() { applySystemBars(c, true); } });
+        }
+
         @JavascriptInterface
         public void shareBackup(final String json) {
             if (json == null || json.length() < 2) return;
@@ -899,38 +953,131 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* 状态栏 / 导航栏底色过渡：与页面 CSS 同一条时间线 —— 280ms，同一条 cubic-bezier(0.25,0.1,0.25,1)（即 CSS 的 ease）。
+       不用 ValueAnimator：系统里的「动画时长缩放 / 关闭动画」会把它的时长改掉甚至变成 0，状态栏就会比页面快一截或直接瞬跳。 */
+    private FrameLayout rootView = null;
+    private int barColor = 0;
+    private int barTarget = 0;
+    private android.os.Handler barH = null;
+    private Runnable barStep = null;
+    private long barStart = 0;
+    private int barFrom = 0;
+    private Boolean barIconsDark = null;
+
+    private static float barBez(float t, float a, float b) {
+        float u = 1f - t;
+        return 3f * u * u * t * a + 3f * u * t * t * b + t * t * t;
+    }
+    private static float barEase(float x) {
+        if (x <= 0f) return 0f;
+        if (x >= 1f) return 1f;
+        float lo = 0f, hi = 1f;
+        for (int i = 0; i < 16; i++) {
+            float m = (lo + hi) / 2f;
+            if (barBez(m, 0.25f, 0.25f) < x) lo = m; else hi = m;
+        }
+        return barBez((lo + hi) / 2f, 0.1f, 1f);
+    }
+    private static int barBlend(int a, int b, float t) {
+        int ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+        int br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+        int r = Math.round(ar + (br - ar) * t), g = Math.round(ag + (bg - ag) * t), bl = Math.round(ab + (bb - ab) * t);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
+    }
+    /* 图标深浅按当前底色亮度来：过渡走到一半以后才翻，避免开头一瞬白图标压在浅底上、或黑图标压在深底上 */
+    private void barPaint(int c) {
+        barColor = c;
+        if (Build.VERSION.SDK_INT >= 21) {
+            Window w = getWindow();
+            w.setNavigationBarColor(c);   /* 状态栏透明，底色由页面自己的背景铺出来 */
+        }
+        try {
+            if (rootView != null) rootView.setBackgroundColor(c);
+        } catch (Throwable ignored) {
+        }
+        float lum = (0.299f * ((c >> 16) & 255) + 0.587f * ((c >> 8) & 255) + 0.114f * (c & 255)) / 255f;
+        boolean dark = lum < 0.5f;
+        if (barIconsDark == null || barIconsDark.booleanValue() != dark) {
+            barIconsDark = Boolean.valueOf(dark);
+            setBarIcons(dark);
+        }
+    }
+    private void setBarIcons(boolean dark) {
+        if (Build.VERSION.SDK_INT < 23) return;
+        Window w = getWindow();
+        View dv = w.getDecorView();
+        int flags = dv.getSystemUiVisibility();
+        if (dark) {
+            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        } else {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        }
+        if (Build.VERSION.SDK_INT >= 26) {
+            if (dark) {
+                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            } else {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+        }
+        dv.setSystemUiVisibility(flags);
+    }
+
     private void applySystemBars() {
         boolean dark = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        int bg = Color.parseColor(dark ? "#14120E" : "#FAF8F3");
-        Window w = getWindow();
-        if (Build.VERSION.SDK_INT >= 21) {
-            w.setStatusBarColor(bg);
-            w.setNavigationBarColor(bg);
+        /* 应用内选过主题的，以应用为准（页面每次 applyTheme 都会调 setSystemBar 并写进 prefs）。 */
+        try {
+            android.content.SharedPreferences sp = getSharedPreferences("ui", MODE_PRIVATE);
+            if (sp.contains("barDark")) dark = sp.getBoolean("barDark", dark);
+        } catch (Exception ignored) {
         }
-        if (Build.VERSION.SDK_INT >= 23) {
-            View dv = w.getDecorView();
-            int flags = dv.getSystemUiVisibility();
-            if (dark) {
-                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            } else {
-                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            }
-            if (Build.VERSION.SDK_INT >= 26) {
-                if (dark) {
-                    flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        applySystemBars(dark, true);
+    }
+
+    /* 应用里选的浅色 / 深色和系统不一致时，状态栏以应用为准（页面通过 AndroidBridge.setSystemBar 告知） */
+    private void applySystemBars(final boolean dark, boolean animate) {
+        applySystemBars(Color.parseColor(dark ? "#14120E" : "#FAF8F3"), animate);
+    }
+
+    /* bg：状态栏/导航栏底色（默认主题色，或页面指定的唤醒风底色） */
+    private void applySystemBars(final int bg, boolean animate) {
+        if (barH == null) barH = new android.os.Handler(android.os.Looper.getMainLooper());
+        if (barTarget == bg) return;
+        barTarget = bg;
+        if (barStep != null) {
+            barH.removeCallbacks(barStep);
+            barStep = null;
+        }
+        if (!animate || barColor == 0) {
+            barPaint(bg);
+            barColor = bg;
+            return;
+        }
+        barFrom = barColor;
+        barStart = android.os.SystemClock.uptimeMillis();
+        barStep = new Runnable() {
+            @Override
+            public void run() {
+                float t = (android.os.SystemClock.uptimeMillis() - barStart) / 280f;
+                if (t < 0f) t = 0f;
+                int c = (t >= 1f) ? bg : barBlend(barFrom, bg, barEase(t));
+                barPaint(c);
+                if (t < 1f) {
+                    barH.postDelayed(this, 15);
                 } else {
-                    flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    barColor = bg;
+                    barStep = null;
                 }
             }
-            dv.setSystemUiVisibility(flags);
-        }
+        };
+        barH.post(barStep);
     }
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         applySystemBars();
+        callJs("window.__syncBar&&window.__syncBar()");
     }
 
     private String mimeOf(String path) {

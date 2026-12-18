@@ -9,17 +9,18 @@
 <p align="center">
   <img src="docs/today.png" width="212" alt="今天">
   <img src="docs/day.png" width="212" alt="日程">
-  <img src="docs/grid.png" width="212" alt="课表">
   <img src="docs/tasks.png" width="212" alt="任务">
 </p>
 
-<p align="center"><sub>今天 · 日程 · 课表 · 任务</sub></p>
+<p align="center"><sub>今天 · 日程 · 任务</sub></p>
 
 <p align="center">
-  <img src="docs/widget.png" width="720" alt="桌面小组件：4×4 / 4×5 / 4×6">
+  <img src="docs/grid-wake.png" width="212" alt="课表 · 唤醒风">
+  <img src="docs/grid-ink.png" width="212" alt="课表 · 极简墨线">
+  <img src="docs/grid-paper.png" width="212" alt="课表 · 纸质手账">
 </p>
 
-<p align="center"><sub>桌面小组件，三种固定尺寸</sub></p>
+<p align="center"><sub>课表三种外观：唤醒风 · 极简墨线 · 纸质手账</sub></p>
 
 ---
 

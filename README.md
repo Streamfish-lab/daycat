@@ -126,7 +126,8 @@ app-src/            安卓壳（WebView）+ 全部 Java 源码
   res/                          图标、布局、小组件配置
 docs/
   index.html                    网页版（内容与 assets/www 相同，供 GitHub Pages 使用）
-  today.png / day.png / grid.png / tasks.png   README 顶部四张截图
+  today.png / day.png / tasks.png   README 顶部三张界面截图（今天 / 日程 / 任务）
+  grid-wake.png / grid-ink.png / grid-paper.png   三种课表外观截图
   widget.png                    桌面小组件截图
 scripts/
   build_apk.sh                  一键打包

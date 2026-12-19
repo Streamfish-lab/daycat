@@ -1512,6 +1512,10 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .td-hd .gear .ic-moon{opacity:0;transform:rotate(-100deg) scale(.4)}
 html[data-mode="dark"] .td-hd .gear .ic-sun{opacity:0;transform:rotate(100deg) scale(.4)}
 html[data-mode="dark"] .td-hd .gear .ic-moon{opacity:1;transform:none}
+/* 雾蓝主题：今天页右上角的明暗按钮，浅色那一侧换成「雾」图标（深色 ↔ 雾蓝 一键切换） */
+.td-hd .gear .ic-mist{opacity:0;transform:rotate(-60deg) scale(.4)}
+html[data-theme="wake"]:not([data-mode="dark"]) .td-hd .gear .ic-sun{opacity:0;transform:rotate(100deg) scale(.4)}
+html[data-theme="wake"]:not([data-mode="dark"]) .td-hd .gear .ic-mist{opacity:1;transform:none}
 html,body{transition:background-color .28s ease,color .28s ease}
 #v-today,#v-day,#v-list{transition:background-color .28s ease}
 /* 主题切换的那一帧：全页所有颜色一起按同样的 .28s ease 走，和原生状态栏同一条时间线 */
@@ -2281,8 +2285,8 @@ textarea.f-note{width:100%;background:var(--field);border:0;border-radius:12px;p
 .seg button{flex:1;padding:7px 8px;border-radius:8px;font-size:13.5px;color:var(--text-2);transition:background .15s;white-space:nowrap}
 .seg button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 /* ---- 雾蓝主题：完成 30 件事才解锁 ---- */
-.seg button.lk{color:var(--text-3);opacity:.72}
-.seg button.lk.rdy{color:var(--accent);opacity:1}
+.seg button.lk{color:#5B75BA;opacity:.85}
+.seg button.lk.rdy{color:#4862A8;opacity:1}
 .seg button.lk svg{width:10.5px;height:10.5px;vertical-align:-1px;margin-right:2px}
 .row.misttheme{display:block}
 .row.misttheme .mistline{display:flex;align-items:center;gap:10px}
@@ -2291,19 +2295,48 @@ textarea.f-note{width:100%;background:var(--field);border:0;border-radius:12px;p
 .mstrow .msthd b{font-variant-numeric:tabular-nums;color:var(--text-2);font-weight:600}
 .mstrow .mstb{height:6px;border-radius:4px;background:var(--chip-2);overflow:hidden;margin-top:7px}
 .mstrow .mstb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#A8BCEA,#7E99DA 62%,#6C85C8);transition:width .45s cubic-bezier(.2,.8,.3,1)}
-.mstrow.ready{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line);cursor:pointer;-webkit-tap-highlight-color:transparent;animation:mistpulse 1.9s ease-in-out infinite}
+.mstrow.ready{--mst-bg:#E1E7F6;--mst-bg2:#EEF2FB;background:var(--mst-bg);box-shadow:inset 0 0 0 1px rgba(91,117,186,.36);color:#3E4D75;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:mistpulse 1.9s ease-in-out infinite}
 .mstrow.ready:active{transform:scale(.985)}
-.mstrow.ready .msthd{color:var(--text)}
-.mstrow.ready .mstgo{color:var(--accent);font-weight:700}
-@keyframes mistpulse{50%{background:rgba(var(--acc-l),.2)}}
-/* 解锁瞬间：整屏铺一层 #DDE1F0（跟雾蓝底色一致）再淡出 */
-.mistfx{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:120;pointer-events:none;background:#DDE1F0;
-  display:flex;align-items:center;justify-content:center;animation:mistio 2s ease forwards}
-@keyframes mistio{0%{opacity:0}16%{opacity:1}70%{opacity:1}100%{opacity:0}}
-.mistfx .mt{text-align:center;color:#22283A;animation:misttx 2s ease forwards}
-.mistfx .mt b{display:block;font-size:30px;font-weight:700;letter-spacing:8px;text-indent:8px}
-.mistfx .mt span{display:block;margin-top:8px;font-size:11.5px;letter-spacing:4px;text-indent:4px;color:#5A6685}
-@keyframes misttx{0%{opacity:0;transform:translateY(6px)}22%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
+.mstrow.ready .msthd{color:#33406B}
+.mstrow.ready .mstgo{color:#4661A9;font-weight:700}
+@keyframes mistpulse{50%{background-color:var(--mst-bg2)}}
+:root[data-mode="dark"] .seg button.lk{color:#9FB4EC;opacity:.9}
+:root[data-mode="dark"] .seg button.lk.rdy{color:#B4C5F4;opacity:1}
+:root[data-mode="dark"] .mstrow.ready{--mst-bg:rgba(108,133,200,.20);--mst-bg2:rgba(108,133,200,.34);background:var(--mst-bg);box-shadow:inset 0 0 0 1px rgba(140,164,235,.45);color:#C7D3F2}
+:root[data-mode="dark"] .mstrow.ready .msthd{color:#E4EAF9}
+:root[data-mode="dark"] .mstrow.ready .mstgo{color:#A9BDF1}
+/* 解锁瞬间（礼炮版 · 纯合成层粒子）：整页雾蓝从「点一下解锁」处轻弹出来，
+   同时从页面中间「雾蓝」两字的中心向四周 360° 散开一簇四角星。
+   性能路线：不再用 canvas 逐帧绘制 —— 每颗星是一个小元素，背景是预先生成的 data-URI 星星图，
+   位移/旋转/缩放/淡出全部交给 CSS @keyframes（只动 transform 与 opacity，走 GPU 合成层），
+   JS 在主线程上没有任何逐帧循环。 */
+.mistfx{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:120;pointer-events:none;overflow:hidden}
+.mistfx .ms-stage{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;opacity:0;contain:layout paint}
+.mistfx.run .ms-stage{opacity:1}
+.mistfx.out .ms-stage{opacity:0;transition:opacity .66s cubic-bezier(.4,0,.4,1)}
+.mistfx .ms-bg{position:absolute;top:0;right:0;bottom:0;left:0;background-color:#DDE1F0;
+  background-image:radial-gradient(60% 45% at 50% 44%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);
+  will-change:transform;backface-visibility:hidden}
+.mistfx.run .ms-bg{animation:msPopIn .36s cubic-bezier(.2,.8,.3,1) both}
+@keyframes msPopIn{0%{transform:scale(.86)}52%{transform:scale(1.022)}100%{transform:scale(1)}}
+/* 礼炮星星：位置放在 .ms-burst（文字中心），每颗用 --mx/--my 走到中点、--dx/--dy 落到终点，边飞边转边淡 */
+.mistfx .ms-burst{position:absolute;width:0;height:0;z-index:3;pointer-events:none}
+.mistfx .ms-p{position:absolute;left:0;top:0;display:block;opacity:0;pointer-events:none;
+  background-position:50% 50%;background-size:100% 100%;background-repeat:no-repeat;
+  will-change:transform,opacity;backface-visibility:hidden}
+/* 每颗星的 keyframes 数值都是写死的（不用 CSS 变量）：这样 Chrome 才能把 transform/opacity
+   动画交给合成线程，主线程不参与逐帧计算；具体规则由 mistBurstHTML 一次性注入 <style id="msCss"> */
+.mistfx .ms-tx{position:relative;text-align:center;padding-bottom:14px;z-index:2}
+.mistfx .ms-tx b{display:block;font-size:34px;font-weight:700;letter-spacing:10px;text-indent:10px;color:#2A3558;
+  opacity:0;transform:scale(.86);will-change:transform,opacity}
+.mistfx .ms-tx span{display:block;margin-top:8px;font-size:11.5px;letter-spacing:6px;text-indent:6px;color:#5A6685;opacity:0}
+.mistfx.run .ms-tx b{animation:msTitle .46s cubic-bezier(.2,.85,.3,1) .16s both}
+.mistfx.run .ms-tx span{animation:msSub .4s ease-out .34s both}
+@keyframes msTitle{0%{opacity:0;transform:scale(.78)}55%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes msSub{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+/* 动画收尾后：在设置页的「雾蓝」按钮上轻点两下，提示用户自己点它 */
+.seg button.mjust{animation:mistNudge 1.05s ease-in-out 2;position:relative;z-index:1}
+@keyframes mistNudge{0%,100%{box-shadow:0 0 0 0 rgba(108,133,200,0)}45%{box-shadow:0 0 0 4px rgba(108,133,200,.24);background-color:rgba(108,133,200,.12)}}
 .toast button#tMist{flex:none;background:var(--bg);color:var(--text);padding:5px 11px;border-radius:14px;font-size:12.5px;font-weight:600}
 .stp{display:flex;align-items:center;gap:2px;background:var(--chip);border-radius:9px;padding:2px}
 .stp button{width:32px;height:28px;border-radius:7px;font-size:18px;line-height:1;color:var(--text)}
@@ -2723,7 +2756,7 @@ html.standalone,html.standalone body{background:var(--bg)}
           <p class="motto" id="tdMotto">把今天安排得刚刚好</p>
         </div>
         <div class="gears">
-        <button class="gear" id="tdTheme" aria-label="切换深浅色" data-i18n-aria="切换深浅色"><span class="ticon"><svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg><svg class="ic-moon" viewBox="0 0 24 24"><path d="M20.5 14.3A8.6 8.6 0 019.7 3.5a8.6 8.6 0 1010.8 10.8z"/></svg></span></button>
+        <button class="gear" id="tdTheme" aria-label="切换深浅色" data-i18n-aria="切换深浅色"><span class="ticon"><svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg><svg class="ic-moon" viewBox="0 0 24 24"><path d="M20.5 14.3A8.6 8.6 0 019.7 3.5a8.6 8.6 0 1010.8 10.8z"/></svg><svg class="ic-mist" viewBox="0 0 24 24"><path d="M4 7.5h10.5M4 11.5h16M6.5 15.5h11M4 19.5h8.5"/></svg></span></button>
         <button class="gear" id="tdHelp" aria-label="常见疑问" data-i18n-aria="常见疑问"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.6 2.6 0 114.2 2.1c-.9.7-1.6 1.2-1.6 2.3"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></svg></button>
         <button class="gear" id="tdSet" aria-label="设置" data-i18n-aria="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></button>
         </div>
@@ -3205,7 +3238,7 @@ function translateStatic(){
 }
 
 var KEY='planly.v1';
-var DEF={theme:'auto',startView:'today',gridStyle:'solid',dayStart:7,dayEnd:23,hour:40,snap:5,dur:60,mode:'scale',accent:'green',lang:'zh',doneAnim:'confetti',fxScale:100,foldFixed:false,foldExtra:false,foldTlFixed:false,foldTlPlain:false,foldDue:false,taskFilter:'plain',bkFold:{},foldPeriod:{},termStart:'',periods:null,showCourse:true};
+var DEF={theme:'auto',sunTheme:'light',startView:'today',gridStyle:'solid',dayStart:7,dayEnd:23,hour:40,snap:5,dur:60,mode:'scale',accent:'green',lang:'zh',doneAnim:'confetti',fxScale:100,foldFixed:false,foldExtra:false,foldTlFixed:false,foldTlPlain:false,foldDue:false,taskFilter:'plain',bkFold:{},foldPeriod:{},termStart:'',periods:null,showCourse:true};
 var ACCENTS=[['green',tr('Зелёный'),'23,160,94'],['blue',tr('Синий'),'10,124,255'],['indigo',tr('Индиго'),'88,86,214'],
   ['purple',tr('Фиолетовый'),'175,82,222'],['pink',tr('Розовый'),'224,64,124'],['teal',tr('Бирюзовый'),'18,165,178'],['graphite',tr('Графит'),'72,72,74']];
 var WD=(function(){
@@ -3217,7 +3250,7 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
-var BUILD='2.1.37'; var VCODE=238;
+var BUILD='2.1.38'; var VCODE=239;
 /* 装进 APK 后以安装包里的真实版本为准 —— 免得改了 manifest 忘了改这两行 */
 (function(){
   try{
@@ -3250,6 +3283,11 @@ function load(){
       S.courses=(raw.courses||[]).map(normalizeCourse);
       S.moves=(raw.moves||[]).slice();
       S.settings=Object.assign({},DEF,raw.settings||{});
+      /* 「浅色那一侧」记住用户选的是浅色还是雾蓝：老版本只存了 theme，在这里补齐 */
+      if(!raw.settings||!raw.settings.sunTheme){
+        if(S.settings.theme==='wake') S.settings.sunTheme='wake';
+        else if(S.settings.theme==='light') S.settings.sunTheme='light';
+      }
       S.del=raw.del||{}; S.log=raw.log||{}; S.settingsUpd=raw.settingsUpd||0;
     }
     if(recovered){
@@ -4438,32 +4476,103 @@ function mistRowHTML(){
   return '<div class="mstrow" id="sMist"><div class="msthd"><span>'+T('雾蓝主题 · 完成 '+MIST_GOAL+' 件事解锁','Mist theme · finish '+MIST_GOAL+' things to unlock')+'</span><b>'+n+' / '+MIST_GOAL+'</b></div>'+
     '<div class="mstb"><i style="width:'+p+'%"></i></div></div>';
 }
+function mistNudgeTheme(){
+  try{
+    var b=document.querySelector('#sTheme button[data-k="wake"]');
+    if(!b) return;
+    b.classList.remove('mjust'); void b.offsetWidth; b.classList.add('mjust');
+    setTimeout(function(){ try{ b.classList.remove('mjust'); }catch(e){} }, 2500);
+  }catch(e){}
+}
+var __mistRoot=null, __mistPrepTimer=0;
+/* 打开设置页后（空闲 150ms）就把整棵雾蓝页挂进 DOM：stage 默认 opacity:0，看不见但样式/图层已建好。
+   8 秒内没点解锁就自动撤掉，不长期占资源。 */
+function mistPrepare(){
+  try{
+    if(__mistRoot&&document.body.contains(__mistRoot)) return __mistRoot;
+    var vw=innerWidth||390, vh=innerHeight||844;
+    var root=document.createElement('div'); root.className='mistfx'; root.setAttribute('aria-hidden','true');
+    root.innerHTML='<div class="ms-stage"><div class="ms-bg"></div>'+
+      '<div class="ms-tx"><b>'+esc(T('雾蓝','Mist'))+'</b><span>'+esc(T('已解锁','UNLOCKED'))+'</span></div></div>';
+    document.body.appendChild(root);
+    /* 礼炮的起点：页面中间「雾蓝」两个字的中心（stage 有布局，opacity:0 也能量到） */
+    var bx=Math.round(vw/2), by=Math.round(vh*0.46);
+    try{
+      var tr=root.querySelector('.ms-tx b').getBoundingClientRect();
+      if(tr&&tr.width){ bx=Math.round(tr.left+tr.width/2); by=Math.round(tr.top+tr.height/2); }
+    }catch(e1){}
+    try{
+      var canVars=!!(window.CSS&&CSS.supports&&CSS.supports('--x','1'));
+      var canA=(typeof getComputedStyle==='function') && ('animation' in document.documentElement.style || 'webkitAnimation' in document.documentElement.style);
+      var sc=1; try{ var fsv=(S.settings&&S.settings.fxScale!=null)?+S.settings.fxScale:100; if(!isFinite(fsv)||fsv<=0) fsv=100; sc=Math.max(50,Math.min(200,fsv))/100; }catch(e2){}
+      if(canVars&&canA&&typeof mistBurstHTML==='function'){
+        root.querySelector('.ms-stage').insertAdjacentHTML('beforeend', mistBurstHTML(bx,by,sc));
+      }
+    }catch(e3){}
+    __mistRoot=root;
+    clearTimeout(__mistPrepTimer);
+    __mistPrepTimer=setTimeout(function(){
+      try{
+        if(__mistRoot&&__mistRoot.parentNode&&!__mistRoot.classList.contains('run')&&!__mistRoot.classList.contains('out')){
+          __mistRoot.parentNode.removeChild(__mistRoot); __mistRoot=null;
+        }
+      }catch(e4){}
+    }, 8000);
+    return root;
+  }catch(e0){ return null; }
+}
 function mistFx(){
-  var fx=document.createElement('div'); fx.className='mistfx';
-  fx.innerHTML='<div class="mt"><b>'+esc(T('雾蓝','Mist'))+'</b><span>'+esc(T('已解锁','UNLOCKED'))+'</span></div>';
-  document.body.appendChild(fx);
-  setTimeout(function(){ try{ fx.remove(); }catch(e){} }, 2100);
+  var reduce=false; try{ reduce=!!(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e0){}
+  /* 从「点一下解锁」那个位置弹出来 */
+  var vw=innerWidth||390, vh=innerHeight||844;
+  var ox=Math.round(vw/2), oy=Math.round(vh*0.46);
+  try{
+    var src=document.querySelector('.mstrow.ready')||document.querySelector('#sTheme button[data-k="wake"]');
+    if(src){ var r=src.getBoundingClientRect(); ox=Math.round(r.left+r.width/2); oy=Math.round(r.top+r.height/2); }
+  }catch(e0){}
+  clearTimeout(__mistPrepTimer);
+  /* 优先复用打开设置页时预热好的那棵（DOM / 样式 / 图层都已就绪）；没有就现场建 */
+  var root=(__mistRoot&&document.body.contains(__mistRoot))?__mistRoot:null;
+  if(!root) root=mistPrepare();
+  if(!root) return;
+  try{ root.classList.remove('out'); }catch(e0){}
+  var bg=root.querySelector('.ms-bg'); if(bg) bg.style.transformOrigin=ox+'px '+oy+'px';
+  if(reduce){
+    root.classList.add('run');
+    setTimeout(function(){ root.classList.add('out'); },1300);
+    setTimeout(function(){ try{ if(root.parentNode) root.parentNode.removeChild(root); }catch(e){} if(__mistRoot===root) __mistRoot=null; },2000);
+    return;
+  }
+  /* 双 rAF 再挂 .run：页面和 46 颗星的 CSS 合成动画从同一帧起播，主线程此后再不参与 */
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ try{ root.classList.add('run'); }catch(e){} }); });
+  var OUT=1900, FADE=680;
+  setTimeout(function(){ try{ root.classList.add('out'); }catch(e){} }, OUT);
+  setTimeout(function(){
+    try{ if(root.parentNode) root.parentNode.removeChild(root); }catch(e){}
+    if(__mistRoot===root) __mistRoot=null;
+  }, OUT+FADE+40);
+  setTimeout(function(){ try{ mistNudgeTheme(); }catch(e){} }, OUT+FADE-80);
 }
 function mistRefreshSettings(){
   var sb=$('#sTheme');
   if(sb){
+    var curT=(S.settings&&S.settings.theme)||'auto';
     $$('#sTheme button',sb).forEach(function(x){
       var k=x.dataset.k; x.classList.remove('lk'); x.classList.remove('rdy');
       if(x.dataset.lbl) x.textContent=x.dataset.lbl;
-      x.classList.toggle('on',k==='wake');
+      x.classList.toggle('on',k===curT);
     });
   }
   var mr=$('#sMist'); if(mr) mr.remove();
 }
 function mistUnlock(){
   var st=S.settings; if(st.mistUnlocked) return;
-  st.mistUnlocked=true; st.mistHinted=true; st.theme='wake';
+  st.mistUnlocked=true; st.mistHinted=true;      /* 只解锁，不动 st.theme：原来的主题保留，想换用户自己点 */
   save();
   try{ mistFx(); }catch(e){}
   setTimeout(function(){
-    try{ applyTheme(); }catch(e){}
+    try{ mistRefreshSettings(); }catch(e){}
     try{ pushWidgetData(); }catch(e){}
-    mistRefreshSettings();
   }, 300);
 }
 function setDone(t,v){
@@ -5421,6 +5530,76 @@ function fxStars(x,y){
     else { ctx.clearRect(0,0,W,H); cfRAF=0; fxHide(); }
   }
   cfRAF=requestAnimationFrame(frame);
+}
+/* 雾蓝解锁礼炮（纯 CSS 粒子）：
+   - 10 种颜色（宣传图同色系）的四角星小图，用 64px 小画布画一次 → toDataURL 缓存；启动后 2s 空闲时
+     一并生成并用 Image 解码预热，解锁瞬间不再画任何东西；
+   - 每颗星是一个 <i>，背景是上面那张小图；散开动画完全由 CSS @keyframes 驱动，只动 transform / opacity，
+     没有 canvas、没有 rAF、主线程零逐帧计算。 */
+var __mistCols=['#C2BDE2','#CDBFE8','#B7A8E8','#8FA8DC','#7E99DA','#5475AC','#B9C7EE','#FFFFFF','#D9D4F2','#A8BCEA'];
+var __mistURLs=null;
+function mistWarmStars(){
+  if(__mistURLs) return __mistURLs;
+  var arr=[], i;
+  for(i=0;i<__mistCols.length;i++){
+    var c=document.createElement('canvas'); c.width=64; c.height=64;
+    var x=c.getContext('2d');
+    x.translate(32,32); x.scale(64/26,64/26); x.translate(-12,-12);
+    x.fillStyle=__mistCols[i];
+    x.beginPath();
+    x.moveTo(12,0);
+    x.bezierCurveTo(12.7,6.1,17.9,11.3,24,12);
+    x.bezierCurveTo(17.9,12.7,12.7,17.9,12,24);
+    x.bezierCurveTo(11.3,17.9,6.1,12.7,0,12);
+    x.bezierCurveTo(6.1,11.3,11.3,6.1,12,0);
+    x.closePath(); x.fill();
+    var u=c.toDataURL('image/png'); arr.push(u);
+    try{ var im=new Image(); im.src=u; }catch(e0){}     /* 顺便解码预热 */
+  }
+  __mistURLs=arr;
+  return arr;
+}
+var __mistHTML='', __mistSc=0;
+function mistBuildParts(sc){
+  /* 一次生成：星星小图 + 每颗星的 keyframes（数值写死，才能走合成线程）+ 46 颗星的 HTML 片段 */
+  var urls=mistWarmStars();
+  var n=Math.max(12,Math.min(64,Math.round(46*sc))), h='', css='', i;
+  for(i=0;i<n;i++){
+    /* 大小不一：一半是小碎星（6–12px），三成中星（12–18px），两成大星（18–26px，最大不超过 26） */
+    var u=Math.random();
+    var sz=u<0.52?(6+Math.random()*6):(u<0.82?(12+Math.random()*6):(18+Math.random()*8));
+    sz=Math.round(sz*sc*10)/10;
+    var a=Math.random()*Math.PI*2;
+    var D=(58+Math.random()*190)*sc;
+    var dx=Math.cos(a)*D, dy=Math.sin(a)*D;
+    var mx=dx*.56, my=dy*.56-6-Math.random()*10;          /* 中途略抬一点，带出抛物线 */
+    var ey=dy+14+Math.random()*24;                         /* 末端再落一点 */
+    var r0=Math.round(Math.random()*360-180), spin=Math.round((Math.random()*2-1)*150);
+    var rm=r0+Math.round(spin*.35), r1=r0+spin;
+    var dur=Math.round(720+Math.random()*380), dl=Math.round(Math.random()*60);
+    h+='<i class="ms-p q'+i+'" style="width:'+sz+'px;height:'+sz+'px;margin:'+(-sz/2)+'px 0 0 '+(-sz/2)+'px;background-image:url('+urls[i%urls.length]+');transform:translate3d(0,0,0) rotate('+r0+'deg) scale(.2)"></i>';
+    css+='@keyframes msK'+i+'{0%{opacity:0;transform:translate3d(0,0,0) rotate('+r0+'deg) scale(.2)}10%{opacity:1}'+
+         '55%{opacity:1;transform:translate3d('+Math.round(mx)+'px,'+Math.round(my)+'px,0) rotate('+rm+'deg) scale(1)}'+
+         '100%{opacity:0;transform:translate3d('+Math.round(dx)+'px,'+Math.round(ey)+'px,0) rotate('+r1+'deg) scale(.86)}}'+
+         '.mistfx.run .q'+i+'{animation:msK'+i+' '+dur+'ms cubic-bezier(.17,.67,.3,1) '+dl+'ms both}\n';
+  }
+  try{
+    var oldSt=document.getElementById('msCss'); if(oldSt) oldSt.parentNode.removeChild(oldSt);
+    var st=document.createElement('style'); st.id='msCss'; st.appendChild(document.createTextNode(css));
+    (document.head||document.documentElement).appendChild(st);
+  }catch(e0){}
+  __mistHTML=h; __mistSc=sc;
+  return h;
+}
+function mistPrewarm(){
+  try{
+    var v=(S.settings&&S.settings.fxScale!=null)?+S.settings.fxScale:100; if(!isFinite(v)||v<=0) v=100;
+    mistBuildParts(Math.max(50,Math.min(200,v))/100);
+  }catch(e0){}
+}
+function mistBurstHTML(x,y,sc){
+  if(!__mistHTML||Math.abs(__mistSc-sc)>0.01) mistBuildParts(sc);
+  return '<div class="ms-burst" style="left:'+x+'px;top:'+y+'px">'+__mistHTML+'</div>';
 }
 function fxBubbles(x,y){
   var c=fxCanvasReady(), ctx=c.ctx, W=c.W, H=c.H, k=fxScale();
@@ -11348,6 +11527,10 @@ function openSettings(){
 
   settingsTidy(sh);
   bindMistReset(sh);
+  /* 雾蓝已就绪时，打开设置页后空闲 150ms 就把雾蓝页和星星 DOM 预热好，点「点一下解锁」时不建任何东西 */
+  try{
+    if(mistLocked() && mistCount()>=MIST_GOAL) setTimeout(function(){ try{ mistPrepare(); }catch(e){} }, 150);
+  }catch(e0){}
   function syncVals(){
     $('#vDs',sh).textContent=String(st.dayStart).padStart(2,'0')+':00';
     $('#vDe',sh).textContent=String(st.dayEnd).padStart(2,'0')+':00';
@@ -11361,7 +11544,11 @@ function openSettings(){
       toast(T('再完成 '+(MIST_GOAL-c)+' 件事，就能点亮雾蓝主题','Finish '+(MIST_GOAL-c)+' more things to unlock the Mist theme'));
       return;
     }
-    st.theme=k; applyTheme();
+    st.theme=k;
+    /* 选雾蓝：明暗按钮的浅色一侧就是雾蓝；选浅色或自动：浅色一侧回到浅色；选深色时不动它，方便深色 ↔ 雾蓝来回切 */
+    if(k==='wake') st.sunTheme='wake';
+    else if(k==='light'||k==='auto') st.sunTheme='light';
+    applyTheme();
     setTimeout(save, 40);
     $$('#sTheme button',sh).forEach(function(x){x.classList.toggle('on',x===b);});
   });});
@@ -12250,6 +12437,14 @@ function applyTheme(){
   if(m) m.setAttribute('content', eff==='dark' ? '#14120E' : (t==='wake' ? '#DDE1F0' : '#FAF8F3'));
   /* 状态栏 / 导航栏跟着「应用里选的主题」走（原来原生只看系统深浅色，浅色模式状态栏会是黑的） */
   syncSystemBar(eff==='dark');
+  /* 明暗按钮的说明跟着当前浅色一侧走：雾蓝主题下点它是在「深色 / 雾蓝」之间切 */
+  try{
+    var tb=document.getElementById('tdTheme');
+    if(tb){
+      var lbl=(S.settings.theme==='wake')?T('切换 深色 / 雾蓝','Toggle dark / Mist'):T('切换深浅色','Toggle light / dark');
+      tb.setAttribute('aria-label',lbl); tb.setAttribute('title',lbl);
+    }
+  }catch(e){}
 }
 /* 状态栏 / 导航栏底色：平时跟主题（#FAF8F3 / #14120E）；
    课表页 + 唤醒风外观时给同一个浅蓝灰底（#DDE1F0 / #1A1E2B），上下才不会一截米白一截蓝。 */
@@ -12942,19 +13137,29 @@ render();
 if(__firstRun) showLangPick();
 setTimeout(autoBackup,2500);
 setTimeout(pushWidgetData,1600);
+/* 空闲时把礼炮要用的 10 张星星小图先生成好并解码，解锁那一刻不再有生成/解码卡顿 */
+setTimeout(function(){ try{ if(typeof mistPrewarm==='function') mistPrewarm(); }catch(e){} }, 2000);
 $('#progBox').addEventListener('click',openStats);
 $('#tdSet').addEventListener('click',openSettings);
 applyGridSkin();
 $('#gSkin').addEventListener('click',openGridSkin);
 $('#tdHelp').addEventListener('click',openHelp);
 $('#tdTheme').addEventListener('click',function(){
-  var isDark=document.documentElement.getAttribute('data-theme')==='dark'
-    || (!document.documentElement.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
-  S.settings.theme=isDark?'light':'dark';
+  var de=document.documentElement;
+  var isDark=de.getAttribute('data-mode')==='dark'
+    || (!de.getAttribute('data-mode') && matchMedia('(prefers-color-scheme: dark)').matches);
+  var next;
+  if(isDark){
+    /* 回到“浅色那一侧”：选过雾蓝就回雾蓝，否则回浅色（雾蓝没解锁时兜底回浅色） */
+    next=(S.settings.sunTheme==='wake'&&!mistLocked())?'wake':'light';
+  } else next='dark';
+  S.settings.theme=next;
+  if(next==='wake') S.settings.sunTheme='wake';
   themeStamped=false; applyTheme();
   setTimeout(save, 40);   /* 让这一帧先把渐变画起来，再写盘，免得重活把渐变整体往后拖 */
   pushWidgetData();   /* 主题立刻推给小组件，不等 save 里那个 1.2 秒的防抖 */
-  toast(isDark?T('已切到浅色','Switched to light'):T('已切到深色','Switched to dark'));
+  toast(next==='dark'?T('已切到深色','Switched to dark'):
+        next==='wake'?T('已切到雾蓝','Switched to Mist'):T('已切到浅色','Switched to light'));
 });
 $('#lTitle').addEventListener('click',openTaskFilter);
 $('#tdDate').addEventListener('click',function(){ openCalendar(); });

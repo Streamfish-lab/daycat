@@ -1,7 +1,29 @@
 <!-- 发版时两个文件一起改：
      本文件 = 完整记录，写清楚改了什么、为什么改（给自己看）；
      更新日志.md = 简明版，按阶段合并、只写用户能感觉到的变化（给用户看）。 -->
-# 更新记录 · Schedule
+## 2.1.38
+- **今天页明暗按钮：雾蓝主题下「浅色那一侧」变成雾蓝**：
+  - 设置新增 `sunTheme`（`'light'` | `'wake'`，默认 `light`），记录右上角明暗按钮的浅色一侧代表哪个主题；设置页选「雾蓝」时置 `wake`，选「浅色」或「自动」时回 `light`，选「深色」不动它，方便 `深色 ↔ 雾蓝` 快捷来回；老数据在 `load()` 里按当前 `theme` 补齐。
+  - `#tdTheme` 点击改为用 `data-mode` 判断是否深色：深色时按 `sunTheme==='wake' && !mistLocked()` 回雾蓝、否则回浅色；非深色时一律去深色；toast 对应「已切到雾蓝 / 已切到浅色 / 已切到深色」；点完立刻 `pushWidgetData()` 把主题推给小组件。
+  - 按钮里新增 `.ic-mist` 雾图标（四条错落横线，同款 1.7 描边、沿用旋转过渡），`html[data-theme="wake"]:not([data-mode="dark"])` 时显示雾图标并隐藏太阳；深色仍显示月亮；`applyTheme()` 同步 aria-label / title（雾蓝下为「切换 深色 / 雾蓝」）。
+- **雾蓝解锁的配色不再跟主题色走**：
+  - 设置里「雾蓝」按钮的文字与左边的小锁固定用雾蓝色（`.seg button.lk` 从 `var(--text-3)` 灰改成 `#5B75BA`，就绪态 `.lk.rdy` 从 `var(--accent)` 改成 `#4862A8`）；
+  - 「点一下解锁」小框 `.mstrow.ready` 的背景与描边从 `var(--accent-soft)` / `var(--accent-line)` 换成固定雾蓝底 `#E1E7F6`（呼吸到 `#EEF2FB`）和雾蓝描边，「点一下解锁」文字改为 `#4661A9`；深色模式另给一套（文字 `#9FB4EC` / `#B4C5F4`，小框 `rgba(108,133,200,.20)`）。
+- **解锁不再自动切主题**：`mistUnlock()` 删掉 `st.theme='wake'` 和随后的 `applyTheme()`，只记 `mistUnlocked`；设置页 `mistRefreshSettings()` 原来把 `on` 硬标到 `wake`，改成按当前 `st.theme` 点亮；动画收尾后由 `mistNudgeTheme()` 在「雾蓝」按钮上加 `.mjust` 轻点两下（雾蓝描边 + 淡底，2.2 秒），提示用户自己去点，不再弹 toast。
+- **解锁动画（大繁至简 · 礼炮版，定稿）**：中间试过磨砂卡 + 进度环 + 挂锁分镜那版重动画、也试过 canvas 礼炮，最终收回到「整页雾蓝蹦出来 + 星星像礼炮一样散开」：
+  - **页面**：`.mistfx > .ms-stage > .ms-bg`（`#DDE1F0` + 静态径向柔光）以解锁按钮中心为 `transform-origin`，360ms `scale .86 → 1.022 → 1` 轻弹出来；「雾蓝」`.78 → 1.06 → 1` 弹入（160ms 起）、「已解锁」淡入（340ms）；1900ms 加 `.out`，`opacity` 过渡 660ms 整页淡走；页面里没有任何静态星星；
+  - **星星从「雾蓝」两字中心向四周散开**：起点取 `.ms-tx b` 的 `getBoundingClientRect()` 中心，360° 随机角度、46 颗（随 `fxScale` 在 12–64 之间缩放），10 色凹边四角星（`#C2BDE2 #CDBFE8 #B7A8E8 #8FA8DC #7E99DA #5475AC #B9C7EE #FFFFFF #D9D4F2 #A8BCEA`）；大小分三档、偏小：52% 是 6–12px 小碎星、30% 是 12–18px 中星、20% 是 18–26px 大星（最大不超过 26px）；轨道 58–248px、时长 720–1100ms、错峰 0–60ms，`cubic-bezier(.17,.67,.3,1)` 带一点抛物线下落并自转 0–150°，10% 淡入 / 55% 满亮 / 100% 淡出；
+  - **流畅度（重点，三轮优化后的结论）**：
+    1. 彻底不用 canvas、不用 rAF：每颗星是一个 `<i>`，背景是 10 张 64×64 的四角星 PNG data-URI（`mistWarmStars()` 用一张小画布画一次 + `toDataURL` 缓存，并用 `Image` 解码预热）；散开动画完全由 CSS `@keyframes` 驱动，只动 `transform` / `opacity`，主线程零逐帧计算；
+    2. 关键坑：用 `var(--dx)` 之类变量驱动的 keyframes，浏览器没法下沉到合成线程，主线程仍要每帧重算（实测 UpdateLayoutTree 53.9ms，反而更卡）；改成**每颗星单独一条写死数值的 `@keyframes msK{i}`**（位移、旋转、时长、延迟全是字面量，注入 `<style id="msCss">`）后，才真正在合成线程跑；
+    3. `mistPrewarm()` 在启动后 2 秒空闲时把星星图、keyframes、46 颗星 HTML 片段一次备好（缓存 `__mistHTML`）；打开设置页空闲 150ms 时 `mistPrepare()` 再把整棵雾蓝页 + 星星 DOM 预先挂好（stage `opacity:0`，8 秒没点自动撤掉）。点「点一下解锁」那一刻只剩给根节点加 `.run`（双 rAF 对齐起播），不建节点、不注样式、不触发布局；
+  - `prefers-reduced-motion` 不放礼炮、只淡入淡出；老内核无 CSS 动画时直接显示整页；仍不自动切主题，收尾 `mistNudgeTheme()`。
+- **桌面小组件适配雾蓝主题**：
+  - 小组件三种尺寸（4×4 / 4×5 / 4×6）共用 `WidgetProvider.draw()`；`theme=wake` 走 `style=2` 分支，之前把卡片底色写成 `--surface` 的 `#F5F7FD`，和浅色主题的 `#FFFFFF` 肉眼几乎分不出来，看着像没适配；现在底色换成 App 里雾蓝主题的 `--bg` `#DDE1F0`，副文字 `#6B7794`，主文字 `#22283A`；
+  - 今天那一列从「深色字 + 小圆点」改成雾蓝药丸（`#5B75BA` 圆角底 + 白色粗体星期字，高 16dp），一眼能看出是雾蓝；
+  - 课程块保持按课程色向 `#F5F7FD` 混 66% 的柔和色（雾蓝分支原有逻辑）；浅色 / 深色分支不动；
+  - 主题同步沿用 `pushWidgetData()`：启动 1.6 秒后推一次，切主题 / 明暗按钮后立刻推，其余改动 1.2 秒防抖；`MainActivity.pushWidget()` 写入 `SharedPreferences("widget")` 后调 `WidgetProvider.refreshAll()`。
+- README 顶部截图更新：撤掉九节排满的课表与桌面小组件，换成唤醒风 / 极简墨线 / 纸质手账三种课表外观（`docs/grid-wake.png`、`grid-ink.png`、`grid-paper.png`）。
 
 ## 2.1.37
 - 常见疑问（中英各一份）补齐这几版的新内容：

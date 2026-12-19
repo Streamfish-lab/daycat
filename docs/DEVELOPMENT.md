@@ -1312,6 +1312,23 @@ if(updLatest&&+updLatest.code>VCODE){ 显示「X 可更新」 }
 - `theme-fade` 的 `body *{transition:…!important}` 会盖掉太阳/月亮图标自己的 `transform .45s / opacity .28s`，需单独一条例外规则保留旋转动画。
 - 主题按钮切换时 `save()` 推迟 40ms，让渐变那一帧先画出来。
 
+**2.1.38 · 今天页明暗按钮的雾蓝快捷切换**
+
+- `S.settings.sunTheme`（light / wake）：设置页选主题时同步；`#tdTheme` 用 `data-mode` 判定深浅，深色回「浅色一侧」（wake 已解锁则回雾蓝，否则浅色），浅色一律去深色；点完立刻 `pushWidgetData()`。
+- `.td-hd .gear .ic-mist` 四条错落横线图标；`html[data-theme="wake"]:not([data-mode="dark"])` 下显示雾、隐藏太阳；`applyTheme()` 同步按钮 aria-label / title；老数据在 `load()` 里补齐 `sunTheme`。
+
+**2.1.38 · 雾蓝解锁的配色、行为与动画**
+
+- 配色：`.seg button.lk` / `.lk.rdy`、`.mstrow.ready` 与 `.mstgo` 全部改用固定雾蓝（`#5B75BA` / `#4862A8` / `#E1E7F6` / `#4661A9`），深色模式单独覆盖；不再吃 `--accent`。
+- 行为：`mistUnlock()` 只解锁不改 `st.theme`；`mistRefreshSettings()` 的 `on` 按当前主题走；结尾 `mistNudgeTheme()` 给雾蓝按钮加 `.mjust` 轻点两下。
+- 动画（最终定稿，大繁至简 · 礼炮版）：`.ms-bg`（`#DDE1F0` + 静态径向柔光）以解锁按钮中心为 `transform-origin`，360ms `scale .86→1.022→1`；`.ms-tx`「雾蓝」弹入、「已解锁」淡入；1900ms 加 `.out`，`opacity` 660ms 淡走；静态星星（`.ms-star`）全部删除。
+- 礼炮星星（纯 CSS 合成粒子）：起点 `.ms-tx b` 的 `getBoundingClientRect()` 中心，360° 随机，46 颗（随 `fxScale` 12–64），10 色凹边四角星；大小分三档 52% 6–12px / 30% 12–18px / 20% 18–26px（最大 26）；轨道 58–248px、720–1100ms、错峰 0–60ms、`cubic-bezier(.17,.67,.3,1)`，中途略抬、末端下落并自转。每颗星是 `<i class="ms-p q{i}">`，背景为 `mistWarmStars()` 画的 64×64 PNG data-URI（10 张，用 Image 解码预热）。
+- 流畅度：`mistBuildParts(sc)` 一次生成星星图 + **每颗星写死数值的 `@keyframes msK{i}`**（注入 `<style id="msCss">`）+ HTML 片段缓存 `__mistHTML`；`mistPrewarm()` 启动后 2 秒空闲预生成；打开设置页 150ms 后 `mistPrepare()` 预先把整棵雾蓝页 + 星星 DOM 挂好（stage `opacity:0`，8 秒未点自动撤）；点解锁只加 `.run`（双 rAF 对齐起播）。坑：`var()` 驱动的 keyframes 无法下沉合成线程（UpdateLayoutTree 53.9ms），必须字面量；不再用 canvas / rAF。`prefers-reduced-motion` 只淡入淡出；老内核无 CSS 动画时直接显示整页。
+
+**2.1.38 · 桌面小组件的雾蓝适配**
+
+- `WidgetProvider.render()` 读 `theme`：`wake` → `style=2`；`draw()` 的 wake 分支底色由 `#F5F7FD`（近白，和浅色 `#FFFFFF` 分不出）改为 `--bg` `#DDE1F0`，`fg #22283A`、`sub #6B7794`；今天那一列改画 `#5B75BA` 圆角药丸（21×16dp）+ 白色粗体星期字；课程块仍 `blend(color, #F5F7FD, .66)` 柔化。三种尺寸共用 `draw()`。
+
 **雾蓝主题与解锁**
 
 - 第 4 个主题 `data-theme="wake"`：整套冷调变量（`--surface:#F5F7FD`、`--mosswash/--tanwash` 冷色等），各处 `@media (prefers-color-scheme:dark)` 加 `:not([data-theme="wake"])`。

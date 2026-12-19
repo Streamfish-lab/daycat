@@ -323,10 +323,11 @@ public class WidgetProvider extends AppWidgetProvider {
 
         int bg, fg, sub;
         if (wake) {
-            /* 雾蓝主题：冷白面 + 冷调墨色，和 App 里的 --surface / --text / --text-3 对齐 */
-            bg = Color.parseColor("#F5F7FD");
+            /* 雾蓝主题：卡片底直接用 App 里的雾蓝底 --bg(#DDE1F0)，不是近白的 --surface；
+               之前用 #F5F7FD 和白底几乎分不出来，等于没适配 */
+            bg = Color.parseColor("#DDE1F0");
             fg = Color.parseColor("#22283A");
-            sub = Color.parseColor("#76809C");
+            sub = Color.parseColor("#6B7794");
         } else if (dark) {
             bg = Color.parseColor("#16140F");
             fg = Color.parseColor("#F2EDE3");
@@ -403,11 +404,21 @@ public class WidgetProvider extends AppWidgetProvider {
             float cx = pad + i * colW + colW / 2f;
             float cy = pad + headH + dp(c, 6);
             if (i == todayWd) {
-                hp.setColor(fg);
+                if (wake) {
+                    /* 雾蓝：今天这一列用一个雾蓝药丸托住星期字，白字，一眼看出和浅色/深色不同 */
+                    Paint pill = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    pill.setColor(Color.parseColor("#5B75BA"));
+                    float pw = dp(c, 21f), ph = dp(c, 16f);
+                    cv.drawRoundRect(new RectF(cx - pw / 2f, cy - dp(c, 11f), cx + pw / 2f, cy - dp(c, 11f) + ph),
+                            ph / 2f, ph / 2f, pill);
+                    hp.setColor(Color.WHITE);
+                } else {
+                    hp.setColor(fg);
+                    Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    dot.setColor(fg);
+                    cv.drawCircle(cx, cy + dp(c, 6.5f), dp(c, 1.6f), dot);
+                }
                 hp.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-                Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
-                dot.setColor(fg);
-                cv.drawCircle(cx, cy + dp(c, 6.5f), dp(c, 1.6f), dot);
             } else {
                 hp.setColor(sub);
                 hp.setTypeface(Typeface.DEFAULT);

@@ -4,7 +4,7 @@
  * 说明：安卓 App 内是 file:// 加载，不会走这里；只有网页 / PWA 模式才注册。
  */
 
-const CACHE = 'schedule-v10';
+const CACHE = 'schedule-v11';
 const SHELL = [
   './',
   './index.html',

@@ -1430,6 +1430,12 @@ v1.9.18–1.9.21 那四版返工，根因是一直在 800 宽视口里测，`.ap
 - `since`：新建的每天 / 周期任务只从当天起算（`dayTaskList` 里 `iso<since` 跳过）。
 - 近 7 天：合计完成率（Σd÷Σt）；`renderHead` 用 `dayStat(S.date)`。版本 2.2.0 / 303。
 
+### 2.2.0 修订十六（code 318）· 使用说明重写 + 空课表锁手势
+- `GUIDE_HTML` / `GUIDE_HTML_EN` 重写、`GUIDE_VER` → `2.1.0`；`isGuideBody(b)` 认内置说明（现版全等 / 旧版 `<b>这是什么</b>…<b>三分钟开始</b>` 或 `<b>What this is</b>…<b>Start in three minutes</b>` / `三个新功能` / `一整天的 24 小时` / `一、` 开头）；`seedGuide()` 对内置说明一律按当前语言重刷正文与标题（`使用说明` ↔ `Quick start`），用户改过的正文不动；`guideVer` 变了且说明被删过才补发一条。
+- 空课表：`gridShift()` 开头判 `!(S.courses&&S.courses.length)` 直接 return；`bindGridSwipe()` `touchstart` 空课表 `active=false`；`#gwToday` 点击同样判空；`renderGrid()` 空态禁用 `#gwPrev/#gwNext`、隐藏 `#gwToday`。有数据时恢复：`renderGrid()` 后面照旧设置 `disabled`。
+- 使用说明压短（中英各 6 节，中文约 450 字 / 英文约 1330 字符）；课表空页说明改短：「Excel / CSV，或粘贴表格；其他格式点进去看」「什么格式都能转，AI 读完直接导入，可撤销」。
+- 版本 2.2.0 / 318。
+
 ### 2.2.0 修订十五（code 317）· 空态整块重排（等权入口卡片）
 - 结构：`renderGrid()` 的 `if(!hasData)` 分支重写 —— `svg.geart` 线框课表（72 视窗，一格 `style="fill:var(--accent)"`）+ `.geh/.ges/.geopts`；两张 `button.geopt#gImp / #gAI2`，内含 `.geic`（svg 图标）+ `.getx`（`.gett` 标题 + `.getag` 标签 + `.geds` 说明）+ `.gego`（右箭头）。
 - CSS：`.gempty{padding:32px 20px 30px}`；`.geopt{display:flex;gap:12px;padding:12px 13px;background:var(--surface);border:1px solid var(--sep);border-radius:14px}`，`:active` 缩到 `.985`；`.geic{flex:0 0 34px;height:34px;border-radius:11px;background:var(--accent-soft);color:var(--accent)}`；`.getag{background:var(--chip);color:var(--text-3);border-radius:999px;11.5px 反白}`；删掉 `.gbtns/.gbcol/.gbnote`。

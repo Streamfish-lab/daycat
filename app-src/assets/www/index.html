@@ -3902,7 +3902,7 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
-var BUILD='2.2.0'; var VCODE=317;
+var BUILD='2.2.0'; var VCODE=318;
 /* 装进 APK 后以安装包里的真实版本为准 —— 免得改了 manifest 忘了改这两行 */
 (function(){
   try{
@@ -3952,74 +3952,70 @@ function load(){
 }
 var GUIDE_HTML=
 '<div><b>这是什么</b></div>'+
-'<div>一个把「任务、课表、精力」放在同一条时间轴上的日程应用。不是又一个待办清单——它让你一眼看出今天到底塞不塞得下。</div><div><br></div>'+
-'<div><b>一眼看出今天有多满</b></div>'+
-'<div>每件事都有精力消耗，一天从 100 分开始，做完一件扣一点，剩下的就是今天的余量；日历上每天的颜色，就是那天最后的状态。要爆掉的时候提前知道，而不是到晚上才发现做不完。</div><div><br></div>'+
-'<div><b>课表不用手抄</b></div>'+
-'<div>设置 → 课表 → 导入，选教务系统导出的 Excel，再填一次「开学第一周」的日期，课程就自动铺进每周的时间轴。课程只作背景，不占精力、也不用打勾。</div><div><br></div>'+
-'<div><b>加任务不用先想分类</b></div>'+
-'<div>一个 + 号解决：设了时间就排进时间轴，没设就进列表。每天 / 每周几 / 每月几号的周期任务，做完这一轮自己会回来；只给截止日的，从今天一直列到那天。</div><div><br></div>'+
-'<div><b>大任务塞得下细节</b></div>'+
-'<div>任何任务下面都能挂子任务。写一篇论文不用拆成五条任务——挂在一条下面逐项打勾就行，不占时间轴。任务的精力会分到每个子任务上：默认平摊，也能自己定，勾掉一项扣一份，全勾完这条任务就完成。</div><div><br></div>'+
-'<div><b>不打开也能看</b></div>'+
-'<div>桌面小组件把一周课表贴在桌面上，三种尺寸随你放（4×4 / 4×5 / 4×6），课名和教室一眼看清，点到哪都能看见。</div><div><br></div>'+
-'<div><b>提醒叫得醒</b></div>'+
-'<div>用的是系统精确闹钟，锁屏、切到后台、省电模式下也能按时提醒，不靠「打开 App 才推」。</div><div><br></div>'+
-'<div><b>数据是你自己的</b></div>'+
-'<div>不用注册、不联网、没有广告，所有数据只存在这台手机上。换手机前在设置里导出备份就行。界面支持中文 / English 随时切换。</div><div><br></div>'+
+'<div>把任务、课表、精力放在一条时间轴上的日程应用：一天 100 精力，做完一件扣一点，一眼看出今天塞不塞得下。</div><div><br></div>'+
+'<div><b>课表</b></div>'+
+'<div>课表页有两张卡片：用「导入课表」丢进教务导出的 Excel / CSV（或粘贴表格）；配好 AI（设置 → AI 解析，填自己的 API Key）就能用「AI 导入」，截图照片也能转，不满意可撤销。原表写了第几周或开学日期，第一周会自动填好。</div><div><br></div>'+
+'<div><b>记事情</b></div>'+
+'<div>点 + 加任务：设了时间排在时间轴上，没设就在列表里；周期任务只在安排的日子出现，做完自己回来。大任务可以挂子任务，精力分到每一项。</div><div><br></div>'+
+'<div><b>过去与完成情况</b></div>'+
+'<div>翻到哪天，就是那天该做的事（做完的也在）；过去只能看，补记用日程页列表最上面的「补记」。今天的进度条点一下，是全年热力图和近 7 天完成率。</div><div><br></div>'+
+'<div><b>数据</b></div>'+
+'<div>不注册、无广告，数据只在这台手机上；不配 AI 就只在检查更新时联网。</div><div><br></div>'+
 '<div><b>三分钟开始</b></div>'+
-'<div>1. 设置 → 课表 → 导入课表（没有课表就跳过）</div>'+
-'<div>2. 填好「开学第一周」的日期</div>'+
-'<div>3. 点右下角 + ，加今天要做的第一件事</div><div><br></div>'+
-'<div>每一步具体怎么点，点今天页右上角的 <b>?</b> 看「常见疑问」——按主题分好了：精力怎么算、周期任务、课表导入、桌面小组件、通知、备份。</div>';
+'<div>1. 打开课表，点卡片导课表（没有就跳过）</div>'+
+'<div>2. 第一周没填上，点课表顶部提示条设一下</div>'+
+'<div>3. 点右下角 +，加今天第一件事</div><div><br></div>'+
+'<div>每一步怎么点，点今天页的 <b>?</b> 看「常见疑问」。</div>';
 
 var GUIDE_HTML_EN=
 '<div><b>What this is</b></div>'+
-'<div>A scheduler that puts tasks, your class timetable and your daily energy on one timeline. Not another to-do list — it shows at a glance whether today actually fits.</div><div><br></div>'+
-'<div><b>See how full the day is</b></div>'+
-'<div>Everything costs energy. A day starts at 100, finishing something spends a little, and what is left is your headroom. Each day on the calendar is tinted by the state you ended in. You find out you are overbooked in the morning, not at midnight.</div><div><br></div>'+
-'<div><b>Your timetable, imported once</b></div>'+
-'<div>Settings → Classes → Import, pick the Excel your school system exports, set the date of week one, and your classes are laid onto every week automatically. Classes are background: no ticking, no energy cost.</div><div><br></div>'+
-'<div><b>Adding things takes one button</b></div>'+
-'<div>Tap ＋. With a time it goes on the timeline; without one it stays in the list. Repeating tasks (daily / chosen weekdays / chosen dates) come back on their own next round; deadline-only items list from today until that day.</div><div><br></div>'+
-'<div><b>Big jobs keep their details</b></div>'+
-'<div>Any task can hold subtasks. Writing a paper does not need five separate entries — hang the steps under one task and tick them off. They take no timeline space. The task focus is split across them: even by default, adjustable, each tick costs its share and ticking the last one finishes the task.</div><div><br></div>'+
-'<div><b>Readable without opening the app</b></div>'+
-'<div>Home-screen widgets show the whole week in three fixed sizes (4×4 / 4×5 / 4×6), class and room readable at a glance.</div><div><br></div>'+
-'<div><b>Reminders that arrive</b></div>'+
-'<div>Built on the system exact-alarm API, so they fire on time with the screen locked, the app in the background, and battery saver on — not only while the app is open.</div><div><br></div>'+
-'<div><b>Your data stays yours</b></div>'+
-'<div>No account, no network, no ads — everything lives on this phone. Export a backup in Settings before you switch devices. The interface switches between 中文 and English anytime.</div><div><br></div>'+
+'<div>A scheduler that puts tasks, your timetable and your energy on one timeline: a day starts at 100, finishing something spends a bit, so you see at a glance whether today fits.</div><div><br></div>'+
+'<div><b>Timetable</b></div>'+
+'<div>Two cards on the Timetable page: "Import timetable" takes the Excel / CSV your school exports (or a pasted table); once AI is set up (Settings → AI (optional), your own API Key), "AI import" handles screenshots and photos too, and can be undone. If the file says which week it is or when term starts, week one is filled in for you.</div><div><br></div>'+
+'<div><b>Adding things</b></div>'+
+'<div>Tap +: with a time it goes on the timeline, without one it stays in the list. Repeating tasks show up only on their days and come back on their own. Big tasks can hold subtasks, with the energy split across them.</div><div><br></div>'+
+'<div><b>Past days and progress</b></div>'+
+'<div>Open any day and you see what that day was supposed to hold (done ones included); past days are read-only — use "Backfill" on the Day page. Tap the progress bar on Today for the year heatmap and the 7-day average.</div><div><br></div>'+
+'<div><b>Your data</b></div>'+
+'<div>No account, no ads, data stays on this phone; without AI the only request is the update check.</div><div><br></div>'+
 '<div><b>Start in three minutes</b></div>'+
-'<div>1. Settings → Classes → Import (skip if you have no timetable)</div>'+
-'<div>2. Set the date of week one</div>'+
-'<div>3. Tap ＋ and add the first thing you need to do today</div><div><br></div>'+
-'<div>For the exact steps, tap <b>?</b> on the Today page and open FAQ — grouped by topic: how focus works, repeating tasks, importing classes, widgets, notifications, backups.</div>';
+'<div>1. Open Timetable and import with a card (skip if you have none)</div>'+
+'<div>2. If week one is not set, tap the bar at the top of the timetable</div>'+
+'<div>3. Tap + and add the first thing for today</div><div><br></div>'+
+'<div>For details, tap <b>?</b> on the Today page and open FAQ.</div>';
 
-var GUIDE_VER='2.0.0';        // 只有说明内容改版时才动这个号，动一次就给删掉它的人补发一次
+var GUIDE_VER='2.1.0';        // 只有说明内容改版时才动这个号，动一次就给删掉它的人补发一次
+/* 判断一段正文是不是「内置说明」（不管哪个版本的、哪种语言的），用户改过的就不算 */
+function isGuideBody(b){
+  b=b||'';
+  if(b===GUIDE_HTML||b===GUIDE_HTML_EN) return true;
+  /* 旧版内置说明：有开头的小标题、也有结尾的「三分钟开始」，而且带 <b> 小标题（纯文本改写的就当成用户自己改过） */
+  var looks=(/<b>/.test(b)&&((/这是什么/.test(b)&&/三分钟开始/.test(b))||(/What this is/.test(b)&&/Start in three minutes/.test(b))));
+  return looks||/三个新功能/.test(b)||/一整天的 24 小时/.test(b)||/^<div><b>一、/.test(b);
+}
 function seedGuide(){
   try{
     var gText=isEN()?GUIDE_HTML_EN:GUIDE_HTML;
     var gTitle=isEN()?'Quick start':'使用说明';
-    /* 只认「内容和内置版本一模一样」的笔记：用户改过就再也不碰 */
+    var mine=[];
     (S.notes||[]).forEach(function(n){
-      if(n.body===GUIDE_HTML||n.body===GUIDE_HTML_EN){
+      var tt=String(n.title||'').trim();
+      var ttl=(tt==='使用说明'||tt==='Quick start');
+      if(isGuideBody(n.body)){
+        /* 还是内置说明：内容跟版本走，语言也跟着界面走（中文界面中文说明，English 界面 English 说明） */
         if(n.body!==gText){ n.body=gText; n.upd=Date.now(); }
-        var tt=(n.title||'').trim();
-        if(tt==='使用说明'||tt==='Quick start') n.title=gTitle;
+        if(ttl&&tt!==gTitle) n.title=gTitle;
+        mine.push(n);
+      }else if(ttl){
+        mine.push(n);            /* 同标题但被用户改过：只当成「已经有一条说明」，不碰正文 */
       }
-      if(/三个新功能/.test(n.body||'')||/一整天的 24 小时/.test(n.body||'')){ n.body=gText; n.upd=Date.now(); }
-    });
-    var mine=(S.notes||[]).filter(function(n){ return (n.title||'').trim()===gTitle||(n.title||'').trim()==='使用说明'||(n.title||'').trim()==='Quick start'; });
-    mine.forEach(function(n){
-      if(/三个新功能/.test(n.body||'')||/一整天的 24 小时/.test(n.body||'')) n.body=gText;   // 老版说明升到新版
     });
     if(S.settings.guideVer!==GUIDE_VER){
       mine.forEach(function(n){
-        if(/一、加任务|1 · Add a task|三个新功能|一整天的 24 小时/.test(n.body||'')){ n.body=gText; n.upd=Date.now(); }
+        if(isGuideBody(n.body)&&n.body!==gText){ n.body=gText; n.upd=Date.now(); }
       });
       if(!mine.length){
-        S.notes.unshift(normalizeNote({id:uid(),title:isEN()?'Quick start':'使用说明',body:gText,upd:Date.now()}));
+        S.notes.unshift(normalizeNote({id:uid(),title:gTitle,body:gText,upd:Date.now()}));
       }
       S.settings.guideVer=GUIDE_VER;
     }
@@ -16309,6 +16305,7 @@ function dateOfWeek(wk,wd){
 }
 /* 切上下周：按钮、左右滑动、键盘方向键都走这里 */
 function gridShift(dir, fromPx){
+  if(!(S.courses&&S.courses.length)) return;   /* 没课表：不切周，也就不会把排版滑乱 */
   var maxW=gridMaxWeek();
   var n=GRID_WEEK+dir;
   if(n<1||n>maxW) return;
@@ -16562,6 +16559,12 @@ function renderGrid(animDir, fromPx){
   if(!hasData){
     host.style.display='block';
     var tip0=$('#gTermTip'); if(tip0) tip0.hidden=true;
+    /* 空课表时只有两张卡片和左上角「课表外观」能点：切周箭头禁掉、「本周」藏掉，
+       左右滑动在 bindGridSwipe / gridShift 里也直接拦掉，免得滑出半格或周次被改 */
+    var geP=$('#gwPrev'), geN=$('#gwNext'), geT=$('#gwToday');
+    if(geP) geP.disabled=true;
+    if(geN) geN.disabled=true;
+    if(geT) geT.hidden=true;
     var geReady=aiReady();
     var geArt='<svg class="geart" viewBox="0 0 72 72" aria-hidden="true">'+
       '<rect x="7" y="11" width="58" height="50" rx="11" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/>'+
@@ -16585,7 +16588,7 @@ function renderGrid(animDir, fromPx){
         '<button type="button" class="geopt" id="gImp">'+
           '<span class="geic">'+geTab+'</span>'+
           '<span class="getx"><span class="gett">'+(isEN()?'Import timetable':'导入课表')+'</span>'+
-            '<span class="geds">'+(isEN()?'An Excel / CSV file, or paste the table text. Other formats? Tap to see how.':'Excel / CSV 文件，或者把整张表粘进来。其他格式也有办法，点进去看。')+'</span></span>'+
+            '<span class="geds">'+(isEN()?'Excel / CSV, or paste the table. Other formats? Tap in.':'Excel / CSV，或粘贴表格；其他格式点进去看')+'</span></span>'+
           geGo+
         '</button>'+
         '<button type="button" class="geopt" id="gAI2">'+
@@ -16593,8 +16596,8 @@ function renderGrid(animDir, fromPx){
           '<span class="getx"><span class="gett">'+(isEN()?'AI import':'AI 导入')+
             '<span class="getag">'+(geReady?(isEN()?'set up':'已配好'):(isEN()?'needs API key':'需先配 API Key'))+'</span></span>'+
             '<span class="geds">'+(isEN()
-              ? 'Any format works — AI reads it straight into the timetable, and you can undo.'
-              : '什么格式都能转，AI 读完直接导入课表，导进来还能撤销。')+'</span></span>'+
+              ? 'Any format — AI reads it straight in. You can undo.'
+              : '什么格式都能转，AI 读完直接导入，可撤销')+'</span></span>'+
           geGo+
         '</button>'+
       '</div></div>';
@@ -16748,6 +16751,7 @@ $('#gwPrev').addEventListener('click',function(){ gridShift(-1); });
 $('#gTermTip').addEventListener('click',function(){ if(S.settings&&S.settings.termStart) return; try{ openTermStartHint(); }catch(e){} });
 $('#gwNext').addEventListener('click',function(){ gridShift(1); });
 $('#gwToday').addEventListener('click',function(){
+  if(!(S.courses&&S.courses.length)) return;
   var cur=Math.max(1,termWeekOf(todayISO()));
   var d=cur-GRID_WEEK;
   if(!d) return;
@@ -16813,6 +16817,7 @@ function bindGridSwipe(){
   try{ el.style.touchAction='pan-y'; }catch(e){}
   var x0=0,y0=0,dx=0,active=false,horiz=false,w=1;
   el.addEventListener('touchstart',function(e){
+    if(!(S.courses&&S.courses.length)){ active=false; return; }   /* 空课表：不跟手、不切周 */
     if(e.touches.length!==1){ active=false; return; }
     x0=e.touches[0].clientX; y0=e.touches[0].clientY;
     dx=0; active=true; horiz=false; w=el.clientWidth||1;

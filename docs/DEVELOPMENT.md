@@ -1404,3 +1404,114 @@ v1.9.18–1.9.21 那四版返工，根因是一直在 800 宽视口里测，`.ap
 
 **6. 措辞要经得起时间**
 启动页从「不联网」改成「单机运行」，是因为下一版就要加更新检查。写在界面上的承诺，等它变成假的再改，比一开始就写对更伤信任。
+
+---
+
+## 2.1.39 – 2.1.99 · 2026 年 12 月（速记）
+
+- **快捷添加**：`qkSplitTasks` 改为只按换行拆（原来还会按分号 / 句号 / 编号 / 连词 / 逗号带时间词拆）；`#qaHint` 改为「一行一个任务；加多条就换行」。`qkTakeDate` 第 8 条周几正则改 `exec` 循环，`下` 前一字符是「一」时跳过（修「记一下周六」）；`parseQuick` 的 `due` 分支补 `qkTakeDuration`。新增自动优先级 `qkTakePri`（估档 + 理由 + 预览换档 + 设置可关）。
+- **AI（可选）**：设置 → AI 解析（8 家服务商、`/models` 拉列表、推荐模型）；`AndroidBridge.aiChat` 后台线程 POST → `window.__aiCb`；快速添加「AI 识别 / 选图识别」；课表 AI 导入。
+- **课表**：新增 `vivid` / `macaron` 两种外观（配色 `courseColorOf` 按周 / 随机）；左列每节一段起止时间；卡片内容自适应（课名 > 教室 > 老师）。
+- **完成情况**：过去一年热力图 + 金色皇冠 + 分享图（`heatShareCanvas` / `AndroidBridge.shareImage`）；连续达标移入并 `.statrow.on` 高亮；过去日子的完成度封存（`dayStatRaw` / `freezePastDays` / `dayStat`）。
+- **笔记**：列表重做（置顶 / 分组 / 字数 / 两行摘要）。
+- **界面**：内置字体 `fonts/NotoSansSC.woff2`（`data-uifont`）；卡片点详情（`.acard` / `.item` / `.ddlrow` → `openTaskInfo`，`.bd` 380ms 冷却）；任务页与设置页压缩；动效（tabbar 滑块、数字滚动、卡片入场、轻震）。
+
+### 2.2.0 · 2026 年 12 月
+
+- 语言行文案：`T('立即切换，不用重启','Switches right away')`；FAQ 中英同步。
+- 强调色圆圈：`.sw-c` 30 → 24px、`.swatches` gap 10 → 8px、`.sw-c.on::after` inset -3px、新增 `.sw-c::before` 扩大点击区；设置页 1868 → 1845px。
+- 版本 2.2.0 / 302。
+
+### 2.2.0 修订（code 303）· 完成率口径 + 过去的日子快照
+
+- `snapToday()` 改用 `dayTaskList(today)`（不再 `onDay+anytimeOn`，不再 `Math.max`）；`freezePastDays` 优先用 `v:2` 快照，否则 `dayStatRaw`；`dayStatRaw` 带 `dm`。
+- `STATS.__sv=2` + `statsMigrate()`：清旧 t/d/fz/l，旧 d → `hd`（`doneCountOn` 用 `max(d,hd)`）。
+- `STATS[iso].l` = `snapTask()` 清单快照；`dayDisplayList(iso)` 过去日子读它；过去日子只读（`anyCardHTML` / `wireAny` / `wireBlock` / `openTaskInfo(…,ro)` / 时间轴点空白 / 右下角 +）。
+- `since`：新建的每天 / 周期任务只从当天起算（`dayTaskList` 里 `iso<since` 跳过）。
+- 近 7 天：合计完成率（Σd÷Σt）；`renderHead` 用 `dayStat(S.date)`。版本 2.2.0 / 303。
+
+### 2.2.0 修订十五（code 317）· 空态整块重排（等权入口卡片）
+- 结构：`renderGrid()` 的 `if(!hasData)` 分支重写 —— `svg.geart` 线框课表（72 视窗，一格 `style="fill:var(--accent)"`）+ `.geh/.ges/.geopts`；两张 `button.geopt#gImp / #gAI2`，内含 `.geic`（svg 图标）+ `.getx`（`.gett` 标题 + `.getag` 标签 + `.geds` 说明）+ `.gego`（右箭头）。
+- CSS：`.gempty{padding:32px 20px 30px}`；`.geopt{display:flex;gap:12px;padding:12px 13px;background:var(--surface);border:1px solid var(--sep);border-radius:14px}`，`:active` 缩到 `.985`；`.geic{flex:0 0 34px;height:34px;border-radius:11px;background:var(--accent-soft);color:var(--accent)}`；`.getag{background:var(--chip);color:var(--text-3);border-radius:999px;11.5px 反白}`；删掉 `.gbtns/.gbcol/.gbnote`。
+- 文案：AI 说明两种状态共用一句（`geReady` 只影响 `.getag`：`已配好 / 需先配 API Key`）；手动说明保留原句并追加「其他格式也有办法，点进去看」。实测 360px 宽两卡同高 84px、2 行说明、无横向溢出。
+- 截图脚本：`shot317.py` + `mkshot317.py`（临时副本改 `LANG` 读 `?lang=`、`aiReady()` 支持 `?forceai=1`、禁动画），产物 `截图-317/`。
+- 版本 2.2.0 / 317。
+
+### 2.2.0 修订十四（code 316）· 空态按钮间距与说明
+- `.gempty .gbtns{gap:26px}`、`.gempty .gbcol{flex:0 1 136px;display:flex;flex-direction:column;align-items:center;gap:7px}`、`.gempty .gbnote{font-size:11.5px;color:var(--text-3)}`；两个按钮 `width:100%`；说明文案在 `renderGrid` 空态里按 `aiReady()` 分两种。
+
+### 2.2.0 修订十三（code 315）· 手动导入认第一周 + 空态按钮拉平
+- `termMetaFromText(txt)` / `mdToISO(mm,dd)`：文本线索 → 第 1 周周一；`parseAnySheet()` 前置抽 meta、过滤 `#` 行、回填 `termStart`；`parseCourseText()` 跳过学期说明行；`ciAiParse` 改走 `aiParseCourseOut`。
+- `aiPrompt()` 第 12 条、`aiPromptExcel()` 第 11 条要求输出 `#周次 N` / `#开学 YYYY-MM-DD`（`aiAskCourseText` 已有）。
+- 空态：`.gempty .gbtns{display:flex;justify-content:center;gap:10px}`，`去导入` / `AI 导入` 两个按钮完全同款（`.gempty button`），不再分主次。
+- 截图脚本：`/tmp/nshot.html`（注入 LANG 参数 + 禁动画 + 强制 `.sh-b.rv-on>*` 可见 + stub aiSend），场景 empty-noai/empty-ai/running/done/noterm/manual-paste/manual-ai/manual-ai-paste/fail。
+
+### 2.2.0 修订十二（code 314）· AI 一键导入课表
+- `aiOnePick/aiOneRun/aiOneApply`：空课表 + `aiReady()` 才全自动；`#caOneFile` 隐藏 input（accept=image/*,.xlsx,.xls,.csv,.txt）；运行面板 `#aoX/#aoRetry/#aoErr`；`__aiOne.tok` 作废令牌。
+- 失败/可疑兜底：`!r.list.length` → fail+重试；`errs>list || list<2` → `openCourseImport()` + `__ciPrefill`。
+- `toast(msg, withUndo, onUndo)`：第三参存在时撤销只跑它（AI 导入回滚 courses/moves/periods/termStart）。
+- 元信息：`aiOutMeta` 解析 `#周次 N` / `#开学 YYYY-MM-DD`；`aiParseCourseOut` = 去代码块 → 抽 meta → `parseAnySheet` → 无 termStart 时用 `addDays(mondayOfISO(todayISO()), -(N-1)*7)` 反推。
+- 课表页 `#gTermTip`（`.gtermtip`）在 `hasData && !termStart` 时显示，点击 `openTermStartHint()`。
+- 测试：`/tmp/probe314*.html`（stub aiSend）与 Playwright E2E（`set_input_files('#caOneFile', ...)`）。
+- 注：沙箱 pip 装 playwright 常断流，可 curl 带 `-C -` 循环把 wheel 下全再 `pip install --no-deps`。
+
+### 2.2.0 修订十一（code 313）· 猫的轻点 / 长按互动
+- CSS：`.catfx`（catwrap 内绝对定位、pointer-events:none）、`.cheart`（14px 爱心，WAAPI 飘动）、`.catwrap.pet{animation:catPet 1.12s inf}`（±2.4° 摇摆，transform-origin 50% 92%，reduced-motion 关闭）。
+- JS：`catHeart / catHeartsAt`（WAAPI 飘爱心，onfinish 自删）、`catTalk(x,y)`（跳/气泡动画改 WAAPI，末尾 catHeartsAt+catBuzz）、`catPetStart / catPetEnd(quiet)`（pet class + 气泡「呼噜呼噜…」+ 170ms 冒爱心 interval + 两下震动；结束 `__catSayUntil=0; tdHeadBlock(todayTasks())` 恢复状态台词）、`catBindPet()`（pointerdown 450ms 计时、pointermove>8px 取消、pointerup/cancel 结束；`__catPet.skip` 吞掉长按后的 click）。
+- `tdHeadBlock`：`__catMood` 变化时记 `__catMoodAt=Date.now()` 并 `catPetEnd(true)`；每次渲染 `catBindPet()`（幂等）。
+- 验证脚本 `test313.py`：轻点/长按/划走/状态切换打断/真实触摸轻点全部通过，`#catbox` 高度在互动中不变。
+- 英文示例：`demoData()` 末尾 `if(isEN())` 用 63 条 `EN{中文:English}` 表翻译 folders/courses(名称·地点·老师)/tasks(标题·备注·子任务)/notes(标题·正文)；`settings.lang` 改成 `LANG`（不再固定 zh）。
+- README 截图：中英各三张（`today/day/tasks.png` + `today-en/day-en/tasks-en.png`），中文在前；截图用无头 Chromium 载 `?demo=1&lang=en&v=…` 注入 `LANG='en'; translateStatic(); demoLoad(); setView(v); render()` 生成。
+- 收尾清理（code 仍 313）：删除死 CSS（`catHop`/`bubPop`、旧像素狗 `.dg*`、`.stage svg`）、`#tdZz` 残留、`icons/icon-1024.png`；`docs/` 补上新版 `today/day/tasks.png`、`docs/fonts/NotoSansSC.woff2`、`docs/PRODUCT.md`。
+
+### 2.2.0 修订十（code 312）
+- `.catwrap{height:var(--cathimg,150px);display:flex;align-items:flex-end;justify-content:center}`，`.stage{height:100%}`；`tdHeadBlock` 里 `cbx.style.setProperty('--cathimg', sz[1]+'px')`。热区 = 当前猫图矩形。
+- `__catMood` 记录上次 mood，mood 变化时 `__catSayUntil=0`（点猫台词不盖住状态台词）。
+
+### 2.2.0 修订九（code 311）· 精力显示下限 / 换猫过渡 / 勾选性能
+- `energyLeft()` 返回不封顶的 `100-used`（可为负）；`tdHeadBlock()` 里 `ed = e<0?0:e` 只用于显示（数字、进度条、low、moodIdx、气泡/便签文案）。
+- 猫图：`tdSetCat(mi)` 首次建 6 个 `<img class="catimg">` 叠在 `.stage`（width 234 / height 0 / 绝对定位 bottom:0），之后只切 `.on`（opacity 过渡 .24s）；80ms 后对 6 张 `img.decode()`。CSS：`.stage .catimg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);opacity:0;transition:opacity .24s}`、`.stage .catimg.on{opacity:1}`。
+- 勾选：`tdApplyToggle(el,t)` = snapToday + 单卡 className/innerHTML 重画 + `tdHeadBlock(todayTasks())` + 置脏 `__rd` 各页 + `pushWidget()`；不再调 `render()`。`renderToday()` 现在只做「整表重建」，内部改用模块级 `tdCardHTML/tdCardInner`，`periodListHTML(fixed, tdCardHTML, …)`。
+- `numFlow()` 用 WAAPI 重播缩放，去掉 `void el.offsetWidth`；`saveSoon()/saveFlush()` 合并写盘（160ms，pagehide/visibilitychange/blur 兜底）；启动 1.8s 后 requestIdleCallback 预热 fx 池。
+- 测试脚本：`test311.py`（精力 −3/显示 0/取消回 8）、`smoke311.py`（切页、子任务、刷新持久、连点）、`prof_toggle.py` / `prof_cdp.py`（点击耗时，200 任务下 32ms→4ms）。
+
+### 2.2.0 修订八（code 310）· 位置对齐 + 3x 图 + 气泡居中 + 自适应高度
+- `build_cat_sprites3.py`：共用横向画框 x 102..936（六张图左右位置与用户原画一致）、竖向裁到猫顶、底边 976、S=0.28、DPR=3、q92 → `assets/www/cats/m0..m5.webp`（330KB）。
+- `CATIMG` 改成 `cats/mN.webp`（不再内联 base64）；新增 `CATPAD=[54,54,54,54,0,54]`。
+- `.catbox` 高度 `var(--cath)` 由 renderToday 按 `CATSZ[mi][1]+CATPAD[mi]` 设置，带 `transition:height .28s`；气泡改为左右居中（`left:0;right:0;margin:0 auto`，尾巴 `left:50%`），`bub-l` 仍左上。
+- `sw.js` CACHE `schedule-v4`，SHELL 加 6 张猫图。
+- 注意：headless 用 `--virtual-time-budget` 时 CSS transition 不推进，量高度要注入 `*{transition:none!important}`。
+
+### 2.2.0 修订七（code 309）· 统一大小的新猫图 + 气泡浮层
+- 新源图 uploads 82788–82793（同画布同大小）；`build_cat_matte2.py` + `build_cat_sprites2.py`（S=0.251，底线 y=976），CATIMG/CATSZ 更新。
+- `.catbox` 包住 `#tdBubble` + `.catwrap`：气泡 absolute（默认右上；mood 4 加 `.bub-l` 到左上、max-width 128px、尾巴镜像）；`.stage` 高度自适应；`--cath` 238。
+- 版本仍是 2.2.0 / 309。
+
+### 2.2.0 修订六（code 308）· 新猫图：六状态 + 应用图标
+- 源图 uploads：82770 常态（图标）/ 82763 轻松 / 82764 还行 / 82765 有点鸭梨 / 82766 鸭梨好大 / 82767 累趴了 / 82784 摆烂。
+- `build_cat_matte.py`（白底 flood fill + 环带反预乘去白边）→ `build_cat_sprites.py`（按围巾/爪印面积统一猫大小、裁 bbox、2x WebP）→ `CATIMG`/`CATSZ` 内联；`renderToday` 用 moodIdx(e) 选图，删掉 PXCAT 像素猫与 Zzz；`.stage img` CSS + 深色 drop-shadow。
+- `build_icon.py` 沿用旧图标版式（#FAF8F3 底 + #E8F0E7 圆 r410 + 猫高 683）→ icons/* 与 mipmap-*/ic_launcher；sw.js CACHE → schedule-v3。
+- 版本仍是 2.2.0 / 308。
+
+### 2.2.0 修订五（code 307）· 近 7 天改回平均值
+- `openStats()`：avg = mean(dayStat(d).r for d in weekDays() if dayStat(d).t>0)；标签改「近 7 天平均完成率 / 7-day average rate」，FAQ 中英同步。
+- 浏览器验证（todayISO 覆盖 12-17 四 / 12-19 六 / 12-20 日 / 12-21 一 / 12-24 四 / 12-26 六 / 12-27 日 / 12-28 一）：todayTasks 与 onDay+anytimeOn 的每周任务只在安排日出现，过时不候（306 已如此，仅核对）。
+- 版本仍是 2.2.0 / 307。
+
+### 2.2.0 修订四（code 306）· 每周 / 每月只在安排日出现
+- `pastList` 的 `period && periodDays.length` 与 `dailyDays` 两支去掉 `else if(did)`（非安排日有打卡也显示）——12-21 周一冒出「每周 周六、周日」的 给奶奶打电话 就是这么来的（旧版把没做完的周任务天天显示，用户 12-21 勾了它，log 里就有 12-21）。现在只在 hit 日出现，done=periodDone；无 periodDays 的周期任务 / 截止任务 / 无日期待办 仍只在真正做完那天。
+- 版本仍是 2.2.0 / 306。
+
+### 2.2.0 修订三（code 305）· 过去一天 = 固定清单
+- **pastList(iso)**：所有历史日子的唯一来源。每天在 [since,until] 内每日都有（done=log/doneOn）；每周/每月有 periodDays 的只在该周几/几号出现（done=periodDone）；没 periodDays 的每周/每月、截止任务、无日期待办 → 只在真正做完那天出现（S.log[iso]）；排在某天的普通任务只在 t.date 那天；skip 不出现；时间轴位置沿用 onDay 规则（period/普通任务带 start、ovr）。HIST[iso]（归档历史）在末尾补入。
+- **dayDisplayList(iso)**：过去走 pastList（不再读 STATS.l 快照）；今天仍是 onDay+anytimeOn。
+- **dayStatRaw(iso)**：过去从 pastList 数（头部/完成率/日历与列表一致）；dayStat 过去也现算；freezePastDays 按新口径重写 STATS。
+- **backfillSince()**：period/dailyDays 且 since 为空的老任务，用 S.log 里该 id 最早日期补 since；编辑器 eRepBox 加「从哪天开始」(#eSinceRow)。
+- **buryTask** 扩到「过去的 / 做完的普通任务 + 做完的截止任务」；**histCompact** 在 purgeArchive 前把已完成任务压进 planly.hist.v1；renderDDL 在 day 视图看过去时隐藏。
+- 版本仍是 2.2.0 / 305。
+
+### 2.2.0 修订二（code 304）· 每天 / 周期任务的 since → until
+
+- `lifeAt(t,iso)`：`since`（建好那天）~ `until`（删掉那天）；`dayTaskList` / `onDay` / `anytimeOn` 三处统一过滤（修「新建的每天任务出现在过去的日子」）。
+- `S.gone` 墓碑：`buryTask(t)`（删每天 / 周期任务前，`snapTask` + `since`/`until`，最多 200 条）；`goneAt(iso)` 只给 `iso<today` 的老日子用；`S.tasks.concat(goneAt(iso))`。
+- `S.gone` 进出存档（init / load / save / 清空）。版本仍是 2.2.0 / 304。

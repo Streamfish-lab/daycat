@@ -51,13 +51,14 @@ public class ApkProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
         try {
-            File f = new File(dirOf(getContext()), String.valueOf(uri.getLastPathSegment()));
+            String seg = String.valueOf(uri.getLastPathSegment());
+            File f = new File(dirOf(getContext()), seg);
             String[] cols = projection != null ? projection
                     : new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE};
             MatrixCursor cur = new MatrixCursor(cols, 1);
             Object[] row = new Object[cols.length];
             for (int i = 0; i < cols.length; i++) {
-                if (OpenableColumns.DISPLAY_NAME.equals(cols[i])) row[i] = FILE_NAME;
+                if (OpenableColumns.DISPLAY_NAME.equals(cols[i])) row[i] = seg;
                 else if (OpenableColumns.SIZE.equals(cols[i])) row[i] = f.length();
                 else row[i] = null;
             }

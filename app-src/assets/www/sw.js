@@ -4,12 +4,19 @@
  * 说明：安卓 App 内是 file:// 加载，不会走这里；只有网页 / PWA 模式才注册。
  */
 
-const CACHE = 'schedule-v1';
+const CACHE = 'schedule-v10';
 const SHELL = [
   './',
   './index.html',
   './manifest.json',
   './xlsx.full.min.js',
+  './cats/m0.webp',
+  './cats/m1.webp',
+  './cats/m2.webp',
+  './cats/m3.webp',
+  './cats/m4.webp',
+  './cats/m5.webp',
+  './fonts/NotoSansSC.woff2',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

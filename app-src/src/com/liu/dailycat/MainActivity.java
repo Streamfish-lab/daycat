@@ -7,7 +7,12 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -43,6 +48,9 @@ import android.widget.FrameLayout;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
@@ -57,11 +65,29 @@ public class MainActivity extends Activity {
 
     private static final String HOST = "https://app.local/";
     private WebView web;
+    /** 系统时钟 / 时区变了、以及每分钟的时钟广播：让页面里的「现在」红线立刻校准（WebView 在后台定时器会被冻住） */
+    private final BroadcastReceiver clockRx = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            try {
+                if (i == null) return;
+                String a = i.getAction();
+                if (Intent.ACTION_TIME_CHANGED.equals(a)
+                        || Intent.ACTION_TIMEZONE_CHANGED.equals(a)
+                        || Intent.ACTION_TIME_TICK.equals(a)) {
+                    callJs("window.__syncClock&&window.__syncClock()");
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    };
     private ValueCallback<Uri[]> filePathCallback;
     private boolean pendingInstall = false;      // 去过「未知来源安装」授权页，回来接着装
     private volatile boolean dlRunning = false;  // 正在下载新版
     private volatile boolean dlStop = false;     // 下载取消标记
     private static final int REQ_FILE = 4321;
+    /** 深链 daycat://add?text=… 带进来的地址：页面起来后自己来取（取完就清） */
+    private String pendingUrl = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -173,6 +199,7 @@ public class MainActivity extends Activity {
         }
 
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        pendingUrl = urlFromIntent(getIntent());
 
         applySystemBars();
 
@@ -184,6 +211,36 @@ public class MainActivity extends Activity {
             }
         }
         if (!restored) web.loadUrl(HOST + "index.html");
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String u = urlFromIntent(intent);
+        if (u != null && u.length() > 0) {
+            pendingUrl = u;
+            try {
+                callJs("window.__onLaunchUrl&&window.__onLaunchUrl(" + JSONObject.quote(u) + ")");
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** 只认 daycat://… 的 VIEW 意图；取完把 data 清掉，避免页面重建时重复触发 */
+    private String urlFromIntent(Intent it) {
+        try {
+            if (it == null) return "";
+            if (!Intent.ACTION_VIEW.equals(it.getAction())) return "";
+            Uri u = it.getData();
+            if (u == null) return "";
+            if (!"daycat".equalsIgnoreCase(String.valueOf(u.getScheme()))) return "";
+            String s = u.toString();
+            it.setData(null);
+            return s;
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     @Override
@@ -226,8 +283,23 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        try { unregisterReceiver(clockRx); } catch (Exception ignored) { }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        // 先让页面里的「现在」红线按当前时间校准一次（后台时 JS 定时器会被冻住）
+        callJs("window.__syncClock&&window.__syncClock()");
+        try {
+            IntentFilter f = new IntentFilter();
+            f.addAction(Intent.ACTION_TIME_CHANGED);
+            f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+            f.addAction(Intent.ACTION_TIME_TICK);
+            registerReceiver(clockRx, f);
+        } catch (Exception ignored) { }
         // 回到前台时让页面重新登记一次闹钟（划掉 App 会被系统清掉闹钟，重开即恢复）
         callJs("window.__resyncAlarms&&window.__resyncAlarms()");
         // 让页面按"现在"重新校准：Android 在后台会冻结 JS 定时器，
@@ -338,7 +410,124 @@ public class MainActivity extends Activity {
 
     /** 提供「导出备份到微信/文件」等原生能力 */
     public class Bridge {
-        /* 状态栏高度（dp，也就是页面的 CSS px） */
+        /* 深链：冷启动时带进来的 daycat://add?…，页面起来后取走（取一次就清） */
+        @JavascriptInterface
+        public String takeLaunchUrl() {
+            String u = pendingUrl;
+            pendingUrl = null;
+            return u == null ? "" : u;
+        }
+
+        /* 读系统剪贴板（快速添加面板里「从剪贴板粘贴」用） */
+        @JavascriptInterface
+        public String getClipboard() {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm == null || !cm.hasPrimaryClip()) return "";
+                ClipData cd = cm.getPrimaryClip();
+                if (cd == null || cd.getItemCount() == 0) return "";
+                CharSequence cs = cd.getItemAt(0).coerceToText(MainActivity.this);
+                return cs == null ? "" : cs.toString();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+
+        /* AI 解析：把快速添加里的一句话发给用户自己配置的 OpenAI 兼容接口。
+           Key 只在这次请求的请求头里用一下，不记日志、不落到别处；结果用 window.__aiCb(id, ok, text) 回传 */
+        @JavascriptInterface
+        public void aiChat(final String id, final String url, final String key, final String body) {
+            if (url == null || body == null) return;
+            new Thread(new Runnable() {
+                public void run() {
+                    String out;
+                    boolean ok = false;
+                    HttpURLConnection c = null;
+                    try {
+                        c = (HttpURLConnection) new URL(url.trim()).openConnection();
+                        c.setRequestMethod("POST");
+                        c.setConnectTimeout(15000);
+                        c.setReadTimeout(90000);
+                        c.setDoOutput(true);
+                        c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                        c.setRequestProperty("Accept", "application/json");
+                        if (key != null && key.trim().length() > 0) c.setRequestProperty("Authorization", "Bearer " + key.trim());
+                        byte[] b = body.getBytes("UTF-8");
+                        c.setFixedLengthStreamingMode(b.length);
+                        OutputStream os = c.getOutputStream();
+                        os.write(b);
+                        os.flush();
+                        os.close();
+                        int code = c.getResponseCode();
+                        InputStream is = (code >= 200 && code < 400) ? c.getInputStream() : c.getErrorStream();
+                        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                        if (is != null) {
+                            byte[] buf = new byte[8192];
+                            int r;
+                            while ((r = is.read(buf)) > 0 && bos.size() < 400000) bos.write(buf, 0, r);
+                            try { is.close(); } catch (Exception ignored) { }
+                        }
+                        String s = new String(bos.toByteArray(), "UTF-8");
+                        if (code >= 200 && code < 400) { out = s; ok = true; }
+                        else out = "HTTP " + code + " " + s;
+                    } catch (Exception e) {
+                        out = String.valueOf(e.getMessage() == null ? e.toString() : e.getMessage());
+                    } finally {
+                        try { if (c != null) c.disconnect(); } catch (Exception ignored) { }
+                    }
+                    try {
+                        callJs("window.__aiCb&&window.__aiCb(" + JSONObject.quote(id) + ","
+                                + (ok ? "true" : "false") + "," + JSONObject.quote(out) + ")");
+                    } catch (Exception ignored) {
+                    }
+                }
+            }).start();
+        }
+
+
+        /* AI 模型列表：GET {base}/models，用同一个 Key。结果同样走 window.__aiCb(id, ok, text) */
+        @JavascriptInterface
+        public void aiGet(final String id, final String url, final String key) {
+            if (url == null) return;
+            new Thread(new Runnable() {
+                public void run() {
+                    String out;
+                    boolean ok = false;
+                    HttpURLConnection c = null;
+                    try {
+                        c = (HttpURLConnection) new URL(url.trim()).openConnection();
+                        c.setRequestMethod("GET");
+                        c.setConnectTimeout(15000);
+                        c.setReadTimeout(60000);
+                        c.setRequestProperty("Accept", "application/json");
+                        if (key != null && key.trim().length() > 0) c.setRequestProperty("Authorization", "Bearer " + key.trim());
+                        int code = c.getResponseCode();
+                        InputStream is = (code >= 200 && code < 400) ? c.getInputStream() : c.getErrorStream();
+                        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                        if (is != null) {
+                            byte[] buf = new byte[8192];
+                            int r;
+                            while ((r = is.read(buf)) > 0 && bos.size() < 400000) bos.write(buf, 0, r);
+                            try { is.close(); } catch (Exception ignored) { }
+                        }
+                        String s = new String(bos.toByteArray(), "UTF-8");
+                        if (code >= 200 && code < 400) { out = s; ok = true; }
+                        else out = "HTTP " + code + " " + s;
+                    } catch (Exception e) {
+                        out = String.valueOf(e.getMessage() == null ? e.toString() : e.getMessage());
+                    } finally {
+                        try { if (c != null) c.disconnect(); } catch (Exception ignored) { }
+                    }
+                    try {
+                        callJs("window.__aiCb&&window.__aiCb(" + JSONObject.quote(id) + ","
+                                + (ok ? "true" : "false") + "," + JSONObject.quote(out) + ")");
+                    } catch (Exception ignored) {
+                    }
+                }
+            }).start();
+        }
+
         @JavascriptInterface
         public float statusBarHeight() {
             try {
@@ -379,6 +568,31 @@ public class MainActivity extends Activity {
                         i.putExtra(Intent.EXTRA_SUBJECT, "Schedule 备份");
                         i.putExtra(Intent.EXTRA_TEXT, json);
                         startActivity(Intent.createChooser(i, "保存或发送备份"));
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        /** 分享一张图片（热力图分享图）：base64 PNG 存到私有目录，借 ApkProvider 以 content:// 交给系统分享面板 */
+        @JavascriptInterface
+        public void shareImage(final String b64, final String name) {
+            if (b64 == null || b64.length() < 16) return;
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                        String fn = (name == null || name.length() == 0) ? "share.png" : name.replaceAll("[^A-Za-z0-9._-]", "_");
+                        java.io.File out = new java.io.File(ApkProvider.dirOf(MainActivity.this), fn);
+                        java.io.FileOutputStream fo = new java.io.FileOutputStream(out);
+                        fo.write(data);
+                        fo.close();
+                        Uri uri = ApkProvider.uriOf(fn);
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("image/png");
+                        i.putExtra(Intent.EXTRA_STREAM, uri);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, "分享图片"));
                     } catch (Exception ignored) {
                     }
                 }
@@ -948,6 +1162,16 @@ public class MainActivity extends Activity {
             try {
                 Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
                 if (v != null && v.hasVibrator()) v.vibrate(new long[]{0, 150, 80, 150}, -1);
+            } catch (Exception ignored) {
+            }
+        }
+
+        /** 很轻的一下：任务勾掉 / 完成时的触感反馈，跟页面里的动画配一对 */
+        @JavascriptInterface
+        public void haptic() {
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v != null && v.hasVibrator()) v.vibrate(8);
             } catch (Exception ignored) {
             }
         }

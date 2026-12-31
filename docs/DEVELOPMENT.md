@@ -1430,6 +1430,21 @@ v1.9.18–1.9.21 那四版返工，根因是一直在 800 宽视口里测，`.ap
 - `since`：新建的每天 / 周期任务只从当天起算（`dayTaskList` 里 `iso<since` 跳过）。
 - 近 7 天：合计完成率（Σd÷Σt）；`renderHead` 用 `dayStat(S.date)`。版本 2.2.0 / 303。
 
+### 2.2.0 修订十八（code 319）· 阶段 0 完成：主线切 Gradle 工程
+- 仓库根：`settings.gradle.kts`（阿里云镜像 + google + mavenCentral，`include(":app")`）、`build.gradle.kts`（插件别名）、`gradle.properties`（`DAYCAT_VERSION_NAME/CODE=2.2.0/319`、`org.gradle.jvmargs`、`android.useAndroidX=false`、`kotlin.stdlib.default.dependency=false`——阶段 0 还没写 Kotlin 代码，不把 stdlib 打进包）、`gradle/libs.versions.toml`（AGP 8.5.2 / Kotlin 2.0.20）、wrapper（腾讯镜像 gradle-8.7）、`.gitignore`。
+- `app/build.gradle.kts`：namespace/applicationId `com.liu.dailycat`、compileSdk 33、minSdk 21、target 33、`versionCode/versionName` 读 gradle.properties、签名 `KS / KS_PASS / KS_ALIAS`（默认 `~/.daycat/release.jks`）、`noCompress += ["woff2","webp"]`、`preBuild` 依赖 `syncWebVersion`（写 `index.html` 的 `BUILD/VCODE` 并同步 `docs/index.html`）。
+- `app/src/main`：`AndroidManifest.xml`（去 package/uses-sdk，交给 Gradle）、9 个 `.java` 原样搬、`res/` 原样、`assets/www/` 与 app-src 同步到 319。
+- 验收：`./gradlew assembleRelease` BUILD SUCCESSFUL（1m01s，增量）；产物 3,515,853 B，versionCode 319 / versionName 2.2.0，签名 SHA-256 `45:A0:B3:CD:…:6F:A4`；APK 内 `assets/www/index.html` md5 = `77318142627f99a62aea07ad0785289d`（= app-src），`sw.js` = schedule-v14，cats 12 张（m0..m5 + d0..d5）。
+- 踩坑：沙箱 overlay 只有 2.1G，Gradle caches 会把盘写满 → 把 `caches/transforms-4` 链到 `/sandbox/workspace`、构建放 `/root/np`；构建目录在 virtio 挂载（/sandbox/workspace）上做 `packageRelease` 会报 `IOException: 输入/输出错误`（signflinger 读 APK 失败），换到 overlay（/root）就正常。
+- 旧的 `app-src/`、`scripts/build_apk.sh` 保留不动。
+
+### 2.2.0 修订十七（code 319）· 热力图并列最多 + 暗色外观换抠底猫图 + 备份导出给文件
+- 热力图：`heatCardData()` / `openStats()` 新增 `maxList`；新增 `bestDayLabel(list,n)`（单天照旧，N 天并列「最多的一天（并列 N 天）：D1、D2 · N 项」，>2 天写「等」，英文 `Busiest day (tied N days): …`）；`heatShareCanvas()` 文本改用它；`#hmBest` 加 `data-list`，点击在多天间循环 `data-d` 并滚进视野；FAQ 中英补一句。
+- 猫图：暗色外观换一套抠底猫图 `cats/d0..d5.webp`（黑底六图抠背景：bg = lum<10 连通块；band = 与 bg 连通的 lum<55 暗区 ∪ 距 bg≤2.5px；α=dot(rgb,fg)/|fg|²，fg 取最近 core 色，σ0.5 平滑；颜色 α≥0.5 反预乘、<0.5 渐变到 fg；按 lt 包围盒对齐缩放 ≈0.84 到 702×H）；`CATDARK` 数组、`CATSZ` 不变；`tdSetCat()` 每张建 `catimg lt` + `catimg dkonly`（带 `data-mood`）；CSS `.stage .catimg.dkonly{display:none}`、`html[data-mode="dark"]` 下显示 `dkonly`、隐藏 `lt`。浅色：`m0.webp` 云彩的平涂块改 `cv2.inpaint`（Telea r=9）补渐变，α 不动。`cats/m5d.webp` 删。
+- `sw.js`：CACHE `schedule-v12` → `schedule-v14`，SHELL 去 `./cats/m5d.webp`、加 `./cats/d0..d5.webp`。
+- 备份：`MainActivity.shareBackup()` 改为写 `Schedule-backup-yyyyMMdd-HHmm.json` 到 `ApkProvider.dirOf()` + `ACTION_SEND application/json` + `EXTRA_STREAM` + `FLAG_GRANT_READ_URI_PERMISSION`（失败回退 `text/plain`）；`#bkNow` 本地备份后触发 `#sExpFile`。
+- 版本 2.2.0 / 319。
+
 ### 2.2.0 修订十六（code 318）· 使用说明重写 + 空课表锁手势
 - `GUIDE_HTML` / `GUIDE_HTML_EN` 重写、`GUIDE_VER` → `2.1.0`；`isGuideBody(b)` 认内置说明（现版全等 / 旧版 `<b>这是什么</b>…<b>三分钟开始</b>` 或 `<b>What this is</b>…<b>Start in three minutes</b>` / `三个新功能` / `一整天的 24 小时` / `一、` 开头）；`seedGuide()` 对内置说明一律按当前语言重刷正文与标题（`使用说明` ↔ `Quick start`），用户改过的正文不动；`guideVer` 变了且说明被删过才补发一条。
 - 空课表：`gridShift()` 开头判 `!(S.courses&&S.courses.length)` 直接 return；`bindGridSwipe()` `touchstart` 空课表 `active=false`；`#gwToday` 点击同样判空；`renderGrid()` 空态禁用 `#gwPrev/#gwNext`、隐藏 `#gwToday`。有数据时恢复：`renderGrid()` 后面照旧设置 `disabled`。

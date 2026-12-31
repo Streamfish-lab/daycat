@@ -562,6 +562,28 @@ public class MainActivity extends Activity {
             if (json == null || json.length() < 2) return;
             runOnUiThread(new Runnable() {
                 public void run() {
+                    /* 先落成一个 .json 文件，用 content:// 把文件交给系统（发微信 / 存文件 / 网盘都能收）。
+                       以前是直接把整段 JSON 塞进 EXTRA_TEXT：备份一大就超过 binder 上限，startActivity 抛异常又被 catch 吞掉，
+                       表现就是「点导出没反应」。 */
+                    try {
+                        byte[] data = json.getBytes("UTF-8");
+                        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US);
+                        String fn = "Schedule-backup-" + f.format(new java.util.Date()) + ".json";
+                        java.io.File out = new java.io.File(ApkProvider.dirOf(MainActivity.this), fn);
+                        java.io.FileOutputStream fo = new java.io.FileOutputStream(out);
+                        fo.write(data);
+                        fo.close();
+                        Uri uri = ApkProvider.uriOf(fn);
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("application/json");
+                        i.putExtra(Intent.EXTRA_SUBJECT, "Schedule 备份");
+                        i.putExtra(Intent.EXTRA_STREAM, uri);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, "保存或发送备份"));
+                        return;
+                    } catch (Exception e) {
+                        /* 文件写不了才退回纯文本 */
+                    }
                     try {
                         Intent i = new Intent(Intent.ACTION_SEND);
                         i.setType("text/plain");

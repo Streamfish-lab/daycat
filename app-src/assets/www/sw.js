@@ -4,7 +4,7 @@
  * 说明：安卓 App 内是 file:// 加载，不会走这里；只有网页 / PWA 模式才注册。
  */
 
-const CACHE = 'schedule-v11';
+const CACHE = 'schedule-v14';
 const SHELL = [
   './',
   './index.html',
@@ -16,6 +16,12 @@ const SHELL = [
   './cats/m3.webp',
   './cats/m4.webp',
   './cats/m5.webp',
+  './cats/d0.webp',
+  './cats/d1.webp',
+  './cats/d2.webp',
+  './cats/d3.webp',
+  './cats/d4.webp',
+  './cats/d5.webp',
   './fonts/NotoSansSC.woff2',
   './icons/icon-180.png',
   './icons/icon-192.png',

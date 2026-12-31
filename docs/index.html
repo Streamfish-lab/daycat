@@ -2920,6 +2920,11 @@ input,textarea,select{font-size:16px}
 .stage .catimg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);opacity:0;transition:opacity .24s ease,
   transform .24s ease;max-width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .stage .catimg.on{opacity:1}
+/* 暗色外观用暗色专用的一套猫图（cats/d0..d5.webp：从另外六张黑底图抠掉背景的透明版，暗色底上边缘不留黑边）；
+   浅色 / 雾蓝外观仍用原来那套 cats/m0..m5.webp。两套同一个画框、同一尺寸，切主题不挪位、不跳高度。 */
+.stage .catimg.dkonly{display:none}
+html[data-mode="dark"] .stage .catimg.dkonly{display:block}
+html[data-mode="dark"] .stage .catimg.lt{display:none}
 /* 猫的六张状态图：宽高按 attribute 给的 CSS px，超高/超宽时等比收回 */
 .stage img{display:block;height:auto;max-width:100%;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}
 
@@ -3902,7 +3907,7 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
-var BUILD='2.2.0'; var VCODE=318;
+var BUILD='2.2.0'; var VCODE=319;
 /* 装进 APK 后以安装包里的真实版本为准 —— 免得改了 manifest 忘了改这两行 */
 (function(){
   try{
@@ -5937,14 +5942,23 @@ function doneStreak(){
 }
 /* ---------- 热力图分享图：把过去一年导成一张卡片图，发给别人看 ---------- */
 function heatCardData(){
-  var td=todayISO(), cols=heatWeeks(53), total=0, maxN=0, maxIso='', daysDone=0, monthDone=0, monStart=td.slice(0,8)+'01';
+  var td=todayISO(), cols=heatWeeks(53), total=0, maxN=0, maxIso='', maxList=[], daysDone=0, monthDone=0, monStart=td.slice(0,8)+'01';
   cols.forEach(function(col){ col.forEach(function(iso){
     if(iso>td) return;
     var n=doneCountOn(iso); total+=n;
     if(n>0){ daysDone++; if(iso>=monStart) monthDone++; }
-    if(n>maxN){ maxN=n; maxIso=iso; }
+    if(n>maxN){ maxN=n; maxIso=iso; maxList=[iso]; }
+    else if(n===maxN&&n>0){ maxList.push(iso); }
   });});
-  return {td:td, cols:cols, total:total, maxN:maxN, maxIso:maxIso, daysDone:daysDone, monthDone:monthDone, streak:doneStreak()};
+  return {td:td, cols:cols, total:total, maxN:maxN, maxIso:maxIso, maxList:maxList, daysDone:daysDone, monthDone:monthDone, streak:doneStreak()};
+}
+/* 「最多的一天」文案：一天就照旧，几天并列就写明并列几天、列出前两个（多于两个写「等」） */
+function bestDayLabel(list, n){
+  var k=(list||[]).length;
+  if(!k) return '';
+  if(k===1) return (isEN()?'Busiest day: ':'最多的一天：')+fmtDayShort(list[0])+' · '+n+(isEN()?'':' 项');
+  var who=fmtDayShort(list[0])+(k>2?(isEN()?' et al.':' 等'):((isEN()?', ':'、')+fmtDayShort(list[1])));
+  return (isEN()?('Busiest day (tied '+k+' days): '):('最多的一天（并列 '+k+' 天）：'))+who+' · '+n+(isEN()?'':' 项');
 }
 function heatShareCanvas(){
   var D=heatCardData();
@@ -6037,7 +6051,7 @@ function heatShareCanvas(){
   var ly=gy+7*cell+6*gap+54;
   if(D.maxN>0){
     crown(P+10, ly-9, 20, '#FFC83C');
-    txt((isEN()?'Busiest day: ':'最多的一天：')+fmtDayShort(D.maxIso)+' · '+D.maxN+(isEN()?'':' 项'), P+28, ly, 26, 500, T2);
+    txt(bestDayLabel(D.maxList&&D.maxList.length?D.maxList:[D.maxIso], D.maxN), P+28, ly, 26, 500, T2);
   } else {
     txt(isEN()?'No records yet':'还没有完成记录', P, ly, 26, 500, T2);
   }
@@ -6096,7 +6110,7 @@ function openStats(){
       }).join('')+'</div>'+
       '<div class="hint" style="text-align:center;margin-bottom:10px">'+(isEN()?'Last 7 days · rate = done ÷ planned':'近 7 天 · 完成率＝当天做完的 ÷ 当天安排的')+'</div>'+
       (function(){
-        var tdIso=todayISO(), cols=heatWeeks(53), total=0, maxN=0, maxIso='', daysDone=0, monthDone=0;
+        var tdIso=todayISO(), cols=heatWeeks(53), total=0, maxN=0, maxIso='', maxList=[], daysDone=0, monthDone=0;
         var monStart=tdIso.slice(0,8)+'01';
         cols.forEach(function(col){
           col.forEach(function(iso){
@@ -6104,7 +6118,8 @@ function openStats(){
             var n=doneCountOn(iso);
             total+=n;
             if(n>0){ daysDone++; if(iso>=monStart) monthDone++; }
-            if(n>maxN){ maxN=n; maxIso=iso; }
+            if(n>maxN){ maxN=n; maxIso=iso; maxList=[iso]; }
+            else if(n===maxN&&n>0){ maxList.push(iso); }
           });
         });
         var stDone=doneStreak();
@@ -6138,7 +6153,7 @@ function openStats(){
           '</div>'+
           '<div class="hm-foot">'+
             ((maxN>0)
-              ? '<button class="hm-best" id="hmBest" data-d="'+maxIso+'" type="button"><span>'+(isEN()?('Busiest day: '+fmtDayShort(maxIso)+' · '+maxN):('最多的一天：'+fmtDayShort(maxIso)+' · '+maxN+' 项'))+'</span><b class="chev"></b></button>'
+              ? '<button class="hm-best" id="hmBest" data-d="'+maxIso+'" data-list="'+maxList.join(',')+'" type="button"><span>'+bestDayLabel(maxList,maxN)+'</span><b class="chev"></b></button>'
               : '<span>'+(isEN()?'No records yet':'还没有完成记录')+'</span>')+
             '<span class="hm-leg">'+(isEN()?'Less':'少')+'<i class="hc"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i>'+(isEN()?'More':'多')+'</span>'+
           '</div>'+
@@ -6172,7 +6187,15 @@ function openStats(){
     };
     var hb=$('#hmBest',sh);
     if(hb) hb.addEventListener('click',function(){
-      var c=hg.querySelector('.hc[data-d="'+hb.getAttribute('data-d')+'"]');
+      /* 并列最多时有几天：每点一次跳到下一天，绕一圈回来 */
+      var list=(hb.getAttribute('data-list')||'').split(',').filter(function(x){return !!x;});
+      var cur=hb.getAttribute('data-d'), next=cur;
+      if(list.length>1){
+        var k=list.indexOf(cur);
+        next=list[(k+1)%list.length];
+        hb.setAttribute('data-d', next);
+      }
+      var c=hg.querySelector('.hc[data-d="'+next+'"]');
       if(!c) return;
       hmShow(c);
       try{
@@ -6595,10 +6618,13 @@ function cnDate(){
    用户给的六张图是「同一画布、同一大小」：六张共用同一个横向画框（原图 x 102..936）、同一个比例 0.28，
    所以换状态时猫的左右位置、脚底基线都和原画一致，不会平移；竖向各自裁到猫顶，矮的状态图就矮一截。
    3x 透明 WebP（质量 92）放 cats/ 目录，比原来 2x 内联清晰；CATSZ 是 CSS 像素尺寸（六张同宽 234）。
-   CATPAD 是给气泡留的高度：「鸭梨好大」那张梨顶到了图顶，气泡浮在左上角不占高度，其余五张气泡占 52px。 */
+   CATPAD 是给气泡留的高度：「鸭梨好大」那张梨顶到了图顶，气泡浮在左上角不占高度，其余五张气泡占 52px。
+   暗色外观另有一套暗色专用的（CATDARK，cats/d0..d5.webp）：从另外六张黑底原图抠掉背景得到的透明版，逐张与 CATIMG
+   同尺寸同画框（702 宽、猫的包围盒对齐到同一位置），只在 html[data-mode="dark"] 时显示；浅色 / 雾蓝外观还是用上面这六张。 */
 var CATSZ=[[234,146],[234,158],[234,158],[234,169],[234,263],[234,115]];
 var CATPAD=[54,54,54,54,0,54];
 var CATIMG=['cats/m0.webp','cats/m1.webp','cats/m2.webp','cats/m3.webp','cats/m4.webp','cats/m5.webp'];
+var CATDARK=['cats/d0.webp','cats/d1.webp','cats/d2.webp','cats/d3.webp','cats/d4.webp','cats/d5.webp'];
 
 var cfRAF=0, justDone='';
 function confetti(x,y){
@@ -7250,7 +7276,10 @@ function tdSetCat(mi){
     var h='';
     for(var i=0;i<CATIMG.length;i++){
       var sz=CATSZ[i]||[234,150];
-      h+='<img class="catimg'+(i===mi?' on':'')+'" src="'+CATIMG[i]+'" width="'+sz[0]+'" height="'+sz[1]+'" alt="" draggable="false" decoding="async">';
+      var on=(i===mi?' on':'');
+      /* 每张状态两张图：lt = 透明底（浅色 / 雾蓝外观），dkonly = 黑底（暗色外观） */
+      h+='<img class="catimg lt'+on+'" data-mood="'+i+'" src="'+CATIMG[i]+'" width="'+sz[0]+'" height="'+sz[1]+'" alt="" draggable="false" decoding="async">'+
+         '<img class="catimg dkonly'+on+'" data-mood="'+i+'" src="'+CATDARK[i]+'" width="'+sz[0]+'" height="'+sz[1]+'" alt="" draggable="false" decoding="async">';
     }
     stg.innerHTML=h;
     stg.setAttribute('data-ready','1'); stg.setAttribute('data-mi',String(mi));
@@ -7263,8 +7292,8 @@ function tdSetCat(mi){
   var cur=+stg.getAttribute('data-mi');
   if(cur===mi) return;
   stg.setAttribute('data-mi',String(mi));
-  var im=ims[mi]; if(!im) return;
-  var go=function(){ for(var j=0;j<ims.length;j++) ims[j].classList.toggle('on', j===mi); };
+  var im=stg.querySelector('.catimg[data-mood="'+mi+'"]'); if(!im) return;
+  var go=function(){ var a=stg.querySelectorAll('.catimg'); for(var j=0;j<a.length;j++) a[j].classList.toggle('on', +a[j].getAttribute('data-mood')===mi); };
   if(im.complete && im.naturalWidth>0) go();
   else { try{ im.decode().then(go, go); }catch(e){ go(); } }
 }
@@ -13769,7 +13798,7 @@ var HELP=[
 ['删错了能撤回吗？',
  '能。删除后屏幕下方会出现「撤销」，4 秒内点它就恢复。'],
 ['完成情况里的热力图和连续达标怎么算？',
- '在日程页点上方那条进度条，就打开「完成情况」。\n\n热力图：过去一年每天完成了几项，颜色越深项数越多；最多的那天格子中间有小皇冠，点下面的「最多的一天」能直接跳到那天。\n\n连续达标：一天里安排的事完成到 80% 算一个达标日，连着几天都达标就是「连续达标 N 天」，达标时会亮成主题色。\n\n已经过去的日子，完成情况当天就定下来了，之后再删任务也不会变。\n\n右下角「分享图」能把这一页导成一张图发出去。',
+ '在日程页点上方那条进度条，就打开「完成情况」。\n\n热力图：过去一年每天完成了几项，颜色越深项数越多；最多的那天格子中间有小皇冠，点下面的「最多的一天」能直接跳到那天（并列最多时按钮会写「并列 N 天」，再点多几天间轮流跳）。\n\n连续达标：一天里安排的事完成到 80% 算一个达标日，连着几天都达标就是「连续达标 N 天」，达标时会亮成主题色。\n\n已经过去的日子，完成情况当天就定下来了，之后再删任务也不会变。\n\n右下角「分享图」能把这一页导成一张图发出去。',
  '完成情况 热力图 连续达标 达标 80 皇冠 最多的一天 分享 分享图 导出 图片 统计'],
 ]],
 ['提醒',[
@@ -13962,7 +13991,7 @@ var HELP_EN=[
 ['Can I undo a delete?',
  'Yes. “Undo” appears at the bottom for 4 seconds.'],
 ['How do the heatmap and the streak in Progress work?',
- 'Tap the progress bar at the top of the Day page to open Progress.\n\nHeatmap: how many tasks were finished each day of the past year; darker means more. The busiest day has a little crown in its square, and the “Busiest day” chip below jumps to it.\n\nStreak: a day with 80% or more of its tasks done counts as a good day; several in a row make a streak, which lights up in the accent colour.\n\nDays already past are fixed: deleting tasks later does not change them.\n\n“Share image” at the bottom right turns this page into a picture you can send to others.',
+ 'Tap the progress bar at the top of the Day page to open Progress.\n\nHeatmap: how many tasks were finished each day of the past year; darker means more. The busiest day has a little crown in its square, and the “Busiest day” chip below jumps to it (when several days tie it says “tied N days” and tapping again cycles through them).\n\nStreak: a day with 80% or more of its tasks done counts as a good day; several in a row make a streak, which lights up in the accent colour.\n\nDays already past are fixed: deleting tasks later does not change them.\n\n“Share image” at the bottom right turns this page into a picture you can send to others.',
  'progress heatmap streak good day 80 crown busiest day share share image picture export stats'],
 ]],
 ['Reminders',[
@@ -15592,8 +15621,10 @@ function openSettings(){
   var bn=$('#bkNow',sh);
   if(bn) bn.addEventListener('click',function(){
     autoBackup(true);
-    toast(UIx('bkDone'));
     if(al) al.querySelector('span.lbl:last-child').firstChild.textContent=bkText();
+    /* 除了本地存一份，也把备份文件交给系统（发微信 / 存文件），免得只看到一句「已备份」拿不到东西 */
+    var fb=$('#sExpFile',sh);
+    if(fb){ fb.click(); } else { toast(UIx('bkDone')); }
   });
   var br=$('#bkRestore',sh);
   if(br) br.addEventListener('click',openBackupList);

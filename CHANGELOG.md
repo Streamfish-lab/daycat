@@ -1,6 +1,25 @@
 <!-- 发版时两个文件一起改：
      本文件 = 完整记录，写清楚改了什么、为什么改（给自己看）；
      更新日志.md = 简明版，按阶段合并、只写用户能感觉到的变化（给用户看）。 -->
+## 2.2.0（修订十八 · code 319）· 阶段 0 完成：主线切到 Gradle 工程
+- 仓库根新增标准 Gradle 工程：`settings.gradle.kts`、`build.gradle.kts`、`gradle.properties`（版本号单一来源 `DAYCAT_VERSION_NAME=2.2.0` / `DAYCAT_VERSION_CODE=319`）、`gradle/libs.versions.toml`（AGP 8.5.2 / Kotlin 2.0.20）、`gradle/wrapper`（腾讯镜像 gradle-8.7）、`gradlew(.bat)`、`.gitignore`（加 `.gradle/`、`captures/`、`*.iml`）、`app/`（`build.gradle.kts` + `src/main/{AndroidManifest.xml（package → namespace）, java/com/liu/dailycat/*.java（9 个）, res/, assets/www/}`）。
+- `app/src/main/assets/www` 与 `app-src/assets/www` 同步到 319（cats d0..d5、m0 inpaint、sw v14、index.html md5 `77318142…`）。
+- 构建：`./gradlew assembleRelease`（JDK 21 + ANDROID_HOME + KS/KS_PASS/KS_ALIAS）。`syncWebVersion` 任务把 BUILD/VCODE 写进 `index.html` 并把 `docs/index.html` 同步成同一份。沙箱实跑：BUILD SUCCESSFUL，`app/build/outputs/apk/release/app-release.apk` 3,515,853 B、versionCode 319 / 2.2.0、签名 SHA-256 `45:A0:B3:…:6F:A4`，APK 内 assets/www/index.html md5 与 app-src 一致、sw.js = schedule-v14。
+- 旧的 `app-src/` + `scripts/build_apk.sh` 过渡期保留（能回退），之后以 Gradle 工程为准。
+- 版本 2.2.0 / 319（切工程不算功能，versionCode 不动）。
+
+## 2.2.0（修订十七 · code 319）· 热力图并列最多 + 暗色外观换抠底猫图 + 导出备份改成给文件
+- **热力图并列最多**：`heatCardData()` 与 `openStats()` 统计时新增 `maxList`（`if(n>maxN){maxN=n;maxIso=iso;maxList=[iso];} else if(n===maxN&&n>0){maxList.push(iso);}`）；新增 `bestDayLabel(list,n)` 统一出文案（单天不变；N 天并列写「最多的一天（并列 N 天）：12月15日、12月20日 · 7 项」，多于两天写「等」，英文 `Busiest day (tied N days): Dec 15, Dec 20 · 7`）。分享图 `heatShareCanvas()` 改用这个函数；`#hmBest` 加 `data-list`，点击时若并列就循环 `data-d` 跳到下一天并把那一格滚进视野（单天行为不变）。FAQ 中英各补一句。皇冠原本就对所有 `n===maxN` 的格子都画，未改。
+- **暗色外观换抠底猫图**：浅色 / 雾蓝外观那套透明底图（`cats/m0..m5.webp`）在暗色底上穿帮（摆烂的云彩空心透黑、鸭梨好大尾巴有洞、累趴了下面的灰白平面发亮）。中间试过直接用用户给的六张黑底图当暗色版（`cats/d0..d5.webp`），但暗色卡片（`--surface` #1E1B16）上纯黑 #000 的图会看出一个矩形块 → 改为把这六张黑底图**抠成透明**再作为暗色专用的一套。
+  抠图（scipy）：`bg = lum<10` 的连通块（≥100px）；`band = 与 bg 连通的 lum<55 暗区 ∪ 距 bg≤2.5px 的边`；其余为 `core`。过渡带 α = `dot(rgb, fg)/|fg|²`（`fg` 取最近 core 像素色，按黑底 premultiplied 模型投影），σ=0.5 高斯平滑，α<0.03 归零；颜色 α≥0.5 用 `rgb/α` 反预乘、低于 0.5 渐变到 `fg`（去黑边）。按透明版里猫的包围盒算缩放比（≈0.84）对齐到同一位置，裁成与透明版逐张同尺寸 702×H 的 RGBA WebP（质量 90）。
+  实现：`CATDARK` 数组；`CATSZ` / `CATPAD` 不动（两套同画框同尺寸 → 切主题不挪位、不跳高度）；`tdSetCat()` 每张状态建 `catimg lt` + `catimg dkonly` 两张（都带 `data-mood`），切换按 `data-mood` 切 `.on`；CSS `.stage .catimg.dkonly{display:none}`、`html[data-mode="dark"] .stage .catimg.dkonly{display:block}`、`html[data-mode="dark"] .stage .catimg.lt{display:none}`（透明图照旧带暗色 drop-shadow，不再 override）。`cats/m5d.webp` 删除。
+- **摆烂云彩再修（浅色 / 雾蓝）**：`m0.webp` 上一版把云朵的洞整片填成平涂 `(250,234,238)`（约 2.4 万 px），浅色下看是一块没有渐变的色块。改用 `cv2.inpaint`（Telea，半径 9，mask = 平涂色 ±3 再膨胀 3px）按周围云彩的颜色把这一片补成渐变；α 通道不动。其余五张浅色图（m1..m5）没动。
+- **sw.js**：`CACHE` `schedule-v12` → `schedule-v14`，`SHELL` 去掉 `./cats/m5d.webp`、加 `./cats/d0.webp … ./cats/d5.webp`。`build_push_zip.sh` 的 cats 拷贝改 `cats/*.webp`（原来只拷 `m*.webp`）。
+- **导出备份没反应**：根因 `MainActivity.shareBackup()` 把整段 JSON 塞进 `EXTRA_TEXT`，备份一大就超出 binder 事务上限，`startActivity` 抛异常又被 `catch(Exception ignored)` 吞掉。改成先写文件 `Schedule-backup-yyyyMMdd-HHmm.json` 到 `ApkProvider.dirOf()`，`ACTION_SEND` + `application/json` + `EXTRA_STREAM=ApkProvider.uriOf(fn)` + `FLAG_GRANT_READ_URI_PERMISSION`，再走 chooser；写文件失败才退回纯文本。
+- **「现在备份一份」也给文件**：原来只 `autoBackup(true)` + toast，拿不到东西。现在本地存完顺带触发 `#sExpFile` 的点击（同一套导出/分享），没有 `#sExpFile` 才退回 toast。
+- 验证：headless 造两份 log（12-15、12-20 各 7 项，12-17 5 项）→ `#hmBest` 文案「Busiest day (tied 2 days): Dec 15, Dec 20 · 7」、`.hc.max` 两格、连点 data-d 按 12-15 → 12-20 → 12-15 轮换；精力 100/85/80/60/40/0 六档 × 浅色 / 雾蓝 / 暗色三主题共 18 张截图：`#tdStage` 里 12 张 img，暗色下可见的是 `cats/d0..d5`、浅色 / 雾蓝下是 `cats/m0..m5`，各档 `#catbox` 高度前后一致（200/212/212/223/263/169）；stub `AndroidBridge` 点 `#sExpFile` 与 `#bkNow` 各触发一次 `shareBackup`（bkNow 同时 `saveBackup`）。
+- 版本 2.2.0 / 319（versionName 不动，只升 versionCode；装了 319 不能退回 318）。
+
 ## 2.2.0（修订十六 · code 318）· 新用户「使用说明」重写（跟着界面语言走）+ 空课表锁住切周手势
 - **笔记页的「使用说明」重写**（`GUIDE_HTML` / `GUIDE_HTML_EN`，`GUIDE_VER` 2.0.0 → 2.1.0）：旧文说的是「设置 → 课表 → 导入」「填一次开学第一周」，跟现在的流程对不上。新版按现在的功能重写——课表空页两张卡片（导入课表 / AI 导入，AI 要先配 API Key）、第一周自动认、精力显示下限 0 但账不封顶、周期任务只在安排日、过去的日子留着记录（补记入口）、今天页进度点开是「完成情况」热力图、一句话建任务、子任务、小组件、精确闹钟、数据只在本机；步骤从「设置 → 课表 → 导入」改成「打开课表 → 点卡片导 → 看提示条设第一周 → 点 +」。
 - **中英对应**：`isEN()` 选 `GUIDE_HTML_EN` / `GUIDE_HTML`，标题 `使用说明` / `Quick start`；`seedGuide()` 重写为 `isGuideBody(b)` 判定 + 每行都按当前语言重刷正文，所以之前英文界面下残留中文说明（或反过来）的问题一并修掉；同时升级/换语言都只改「还是内置说明」的那条，用户自己改过的正文一律不碰。

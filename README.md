@@ -1,10 +1,13 @@
 # Schedule
 
-**告别臃肿的日程表 —— 极简、纯本地、无广告的日常打卡与时间管理应用。**
+**今天到底塞不塞得下 —— 把任务、课表、精力放上同一条时间轴的本地日程。**
 
-把 **任务、课表、精力** 放在同一条时间轴上的日程应用。
-安卓装 APK，iPhone 用网页版（添加到主屏幕，不用装东西）。
+**先试一下：** [在浏览器里直接打开](https://streamfish-lab.github.io/daycat/) · [带示例数据打开](https://streamfish-lab.github.io/daycat/?demo=1)（不用导课表也能看到全貌）
+
+极简、纯本地、无广告。安卓装 APK，iPhone 用网页版（添加到主屏幕，不用装东西）。
 离线优先，不注册、没有账号，数据只存在你自己的手机上。
+
+English → [README.en.md](README.en.md)
 
 <p align="center">
   <img src="docs/today.png" width="212" alt="今天">
@@ -87,7 +90,7 @@ apksigner verify --print-certs Schedule.apk
 <details>
 <summary>从源码构建</summary>
 
-不需要 Gradle。装好 JDK、Android SDK（build-tools 35.0.0 + platform android-33）就能直接出包：
+需要 JDK 17+（或 21）、Android SDK（build-tools 35.0.0 + platform android-33）。仓库根就是标准 Gradle 工程，不用另装 Gradle（wrapper 走腾讯镜像）：
 
 ```bash
 export ANDROID_HOME=~/android-sdk
@@ -95,9 +98,13 @@ export KS=~/.daycat/release.jks     # 你自己的签名密钥（文件名随意
 export KS_PASS=你的密码
 export KS_ALIAS=dailycat           # 可选，默认 dailycat（历史别名，不影响使用）
 
-bash scripts/build_apk.sh
-# 产物：Schedule.apk
+./gradlew assembleRelease
+# 产物：app/build/outputs/apk/release/app-release.apk
 ```
+
+版本号只在 `gradle.properties` 里改（`DAYCAT_VERSION_NAME` / `DAYCAT_VERSION_CODE`）：
+`syncWebVersion` 会把它写进 `index.html` 的 `BUILD / VCODE`，并把 `docs/index.html` 同步成同一份。
+旧的命令行打包 `scripts/build_apk.sh`（读 `app-src/`）还留着做回退，之后以 Gradle 工程为准。
 
 没有密钥就先造一个（**生成后务必备份，丢了就无法给已有用户推送更新**）：
 
@@ -111,7 +118,14 @@ keytool -genkeypair -v -keystore ~/.daycat/release.jks -alias Schedule \
 项目结构：
 
 ```
-app-src/            安卓壳（WebView）+ 全部 Java 源码
+app/                安卓工程（Gradle module，阶段 0 起的主工程）
+  build.gradle.kts
+  src/main/AndroidManifest.xml
+  src/main/java/com/liu/dailycat/   9 个 Java（阶段 1 起逐个转 Kotlin）
+  src/main/assets/www/              前端资产（与 app-src/assets/www 同一份）
+  src/main/res/
+gradle/ · gradlew · build.gradle.kts · settings.gradle.kts · gradle.properties   工程骨架
+app-src/            旧构建（scripts/build_apk.sh）用的源码，过渡期保留作回退；内容与 app/src/main 一致
   src/com/liu/dailycat/
     MainActivity.java           WebView 宿主、JS 桥
     AlarmSync.java              闹钟登记（精确闹钟 / 闹钟式闹钟）
@@ -124,7 +138,8 @@ app-src/            安卓壳（WebView）+ 全部 Java 源码
     ApkProvider.java            安装包 / 分享图片的 ContentProvider（先用 content:// 借给别的应用读）
   assets/www/index.html         整个前端（单文件：HTML + CSS + JS，约 1 MB）
   assets/www/fonts/NotoSansSC.woff2   内置字体（思源黑体）
-  assets/www/cats/m0..m5.webp    六张状态猫图（3 倍屏透明 WebP，按精力换）
+  assets/www/cats/m0..m5.webp    六张状态猫图（3 倍屏透明 WebP，按精力换；浅色 / 雾蓝外观用）
+  assets/www/cats/d0..d5.webp    暗色外观专用的一套猫图（从黑底原图抠掉背景的透明版，尺寸与 m0..m5 完全一致）
   res/                          图标、布局、小组件配置
 docs/
   index.html                    网页版（内容与 assets/www 相同，供 GitHub Pages 使用）
@@ -212,7 +227,7 @@ gh-proxy 加速 → GitHub 直链 → ghproxy 备用
 ```json
 {
   "version": "2.2.0",
-  "code": 317,
+  "code": 319,
   "url": "https://github.com/Streamfish-lab/daycat/releases/latest/download/Schedule.apk",
   "notes": "更新说明，换行用 \n"
 }

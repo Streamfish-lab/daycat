@@ -9,6 +9,8 @@
 build/
 out/
 *.zip
+.gradle/
+captures/
 
 # 本地配置
 local.properties
@@ -19,6 +21,7 @@ local.properties
 .vscode/
 .DS_Store
 Thumbs.db
+*.iml
 
 # 开发脚本产出的预览图
 preview_*.png
